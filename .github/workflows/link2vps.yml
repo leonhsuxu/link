@@ -19,6 +19,11 @@
 #
 # ⚠️ 公库运行日志全网可见：已对 SESSION/HASH/GIST_TOKEN 做 add-mask；
 #    nodes-cache artifact 在私库 .secrets.env 设置 ART_PASS 后自动加密上传。
+#
+# 🆕 本次增强（手动运行）：
+#   - force_retest  : 手动触发时可勾选「强制重新测速」，忽略速度缓存全部实测并刷新缓存
+#                     （需私库脚本已含 FORCE_RETEST 支持，即本次提供的 TG-Link.All.Test (2).py）
+#   - max_log_number: 手动触发时可设置「原始日志显示条数」（默认 50）
 # ============================================================================
 
 name: 📚 [Gist]Publiclink.All.Test_多版本
@@ -84,6 +89,17 @@ on:
         description: '矩阵分片数量（并发 job 数）'
         required: false
         default: '20'
+        type: string
+      # ========== 🆕 本次新增的两个手动参数 ==========
+      force_retest:
+        description: '强制重新测速（忽略速度缓存，全部节点本轮实测并刷新缓存）'
+        required: false
+        default: false
+        type: boolean
+      max_log_number:
+        description: '原始日志显示条数（Clash/xcspeedtest，默认50）'
+        required: false
+        default: '50'
         type: string
 
 # ==================== 并发控制（关键：保护 Telegram session）====================
@@ -622,8 +638,13 @@ jobs:
           SHARD_INDEX: ${{ matrix.shard }}
           # —— 方案 C：外层并发上限（公开库 4vCPU 建议 16–24）——
           MAX_TEST_WORKERS: "48"
+          # ========== 🆕 本次新增：手动控制强制重测 / 日志条数 ==========
+          # 定时触发时 inputs.* 为空 → 回退到顶层 env 默认值（false / '50'）
+          FORCE_RETEST: ${{ github.event_name == 'workflow_dispatch' && inputs.force_retest || 'false' }}
+          MAX_LOG_NUMBER: ${{ github.event_name == 'workflow_dispatch' && inputs.max_log_number || env.MAX_LOG_NUMBER }}
         run: |
           echo "=== 开始执行测速脚本（分片 ${{ matrix.shard }}/${SHARD_TOTAL}，FROM_JSON 载入节点）==="
+          echo "ℹ️ FORCE_RETEST=$FORCE_RETEST  MAX_LOG_NUMBER=$MAX_LOG_NUMBER"
           set -a; . TelegramNode/.secrets.env; set +a
           if [ -n "$TELEGRAM_STRING_SESSION" ]; then echo "::add-mask::$TELEGRAM_STRING_SESSION"; fi
           if [ -n "$ART_PASS" ]; then echo "::add-mask::$ART_PASS"; fi
