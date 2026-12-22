@@ -1,5 +1,6 @@
 # ============================================================================
-# 版本：V02.r6-隧道校验（方案二：node-quality v2 主用 + speedtest-clash v0.4.22 固定兜底；
+# 版本：V02.r7-探针保活（方案二：node-quality v2 主用 + speedtest-clash v0.4.22 固定兜底；脚本 r07；wfr07 增加公网 probe 后台保活，防空闲期边缘连接回收导致 530）
+#
 # 架构：
 #   - 本 yml 唯一存放于公库 leonhsuxu/link/.github/workflows/
 #     → Actions 分钟按公库计 = 无限免费，不消耗任何私库额度
@@ -98,7 +99,7 @@ concurrency:
 # ==================== 环境变量配置 ====================
 env:
   # ==================== 版本 / 仓库配置 ====================
-  WORKFLOW_VERSION: "V02.r6-隧道校验"
+  WORKFLOW_VERSION: "V02.r7-探针保活"
   PRIV_REPO: "leonhsuxu/VPSscript"       # 私库（代码+数据+凭据+产物）
   PRIV_BRANCH: "master"                  # 私库默认分支（若为 main 请改这里）
   GIST_USER: "leonhsuxu"                 # Gist 账号（定时运行时 github.actor 不可靠，故写死）
@@ -873,6 +874,24 @@ jobs:
             echo "✅ v2 公网 probe 就绪: $URL（token 保护，分片独立）"
             echo "probe_ok=true" >> "$GITHUB_OUTPUT"
             write_probe_env "$URL" "$TOKEN" "tunnel_ok" ""
+            # 后台保活：每 20s 经公网 URL 访问一次 health，防止 TCP 阶段空闲期间
+            # NAT/边缘连接被回收（实测 8–10 分钟空闲后出现 HTTP 530 导致 v2 误降级）。
+            cat > probe_keepalive.sh <<'KA'
+          #!/usr/bin/env bash
+          URL="$1"
+          TOKEN="$2"
+          LOG="$3"
+          while true; do
+            CODE=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 \
+              -H "Authorization: Bearer $TOKEN" -H 'Accept-Encoding: identity' \
+              "$URL/api/v2/probe/health" 2>/dev/null || true)
+            echo "$(date -u +%FT%TZ) health=${CODE:-000}" >> "$LOG"
+            sleep 20
+          done
+          KA
+            chmod +x probe_keepalive.sh
+            nohup ./probe_keepalive.sh "$URL" "$TOKEN" "$GITHUB_WORKSPACE/probe_keepalive.log" </dev/null >/dev/null 2>&1 &
+            echo "🔁 已启动公网 probe 保活（每 20s 一次 health，日志 probe_keepalive.log）"
           else
             echo "⚠️ cloudflared 隧道未能取到公网地址，本分片自动降级 ${SPEEDTEST_VERSION}（日志如下）"
             tail -n 25 cloudflared.log 2>/dev/null || true
@@ -892,7 +911,7 @@ jobs:
           CODE=000
           RC=0
           TRY=0
-          for delay in 0 5 10 15 20 35; do
+          for delay in 0 5 10 15 20 30 30 30; do
             TRY=$((TRY + 1))
             [ "$delay" -gt 0 ] && sleep "$delay"
             if CODE=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 8 \
@@ -919,6 +938,8 @@ jobs:
             echo "❌ v2 公网 probe health 预检失败（code=$CODE rc=$RC），清空 URL，本分片自动降级 ${SPEEDTEST_VERSION}"
             echo "--- cloudflared.log 末尾 ---"
             tail -n 20 cloudflared.log 2>/dev/null || true
+            echo "--- probe_keepalive.log 末尾 ---"
+            tail -n 8 "$GITHUB_WORKSPACE/probe_keepalive.log" 2>/dev/null || true
             {
               echo "NQ_PROBE_URL=''"
               echo "NQ_PROBE_STATUS='health_failed'"
