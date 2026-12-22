@@ -1,5 +1,5 @@
 # ============================================================================
-# 版本：V02.r3-缓存（方案二：node-quality v2 主用 + speedtest-clash v0.5.1 固定兜底，脚本按版本自动选 CLI）
+# 版本：V02.r5-兜底v0.4.22（方案二：node-quality v2 主用 + speedtest-clash v0.4.22 固定兜底；脚本 r05 带 probe 状态诊断与提前降级）
 #
 # 架构：
 #   - 本 yml 唯一存放于公库 leonhsuxu/link/.github/workflows/
@@ -94,12 +94,12 @@ concurrency:
 # ==================== 环境变量配置 ====================
 env:
   # ==================== 版本 / 仓库配置 ====================
-  WORKFLOW_VERSION: "V02.r4-隧道"
+  WORKFLOW_VERSION: "V02.r5-兜底v0.4.22"
   PRIV_REPO: "leonhsuxu/VPSscript"       # 私库（代码+数据+凭据+产物）
   PRIV_BRANCH: "master"                  # 私库默认分支（若为 main 请改这里）
   GIST_USER: "leonhsuxu"                 # Gist 账号（定时运行时 github.actor 不可靠，故写死）
   MIHOMO_VERSION: v1.19.21           # Mihomo (Clash Meta) 版本
-  SPEEDTEST_VERSION: v0.5.1           # XC Speedtest 兜底版本（优先使用 node-quality 最新版）
+  SPEEDTEST_VERSION: v0.4.22           # XC Speedtest 兜底版本（优先使用 node-quality 最新版）
   WGCF_VERSION: v2.3.0              # WGCF (Cloudflare Warp) 版本
   CLASH_SPEEDTEST_VERSION: v1.8.6    # Clash-speedtest 核心版本
   # ==================== 网络控制配置 默认网络配置====================
@@ -162,6 +162,22 @@ jobs:
           git clone --depth 1 "https://x-access-token:${PRIV_PAT}@github.com/${PRIV_REPO}.git" _priv
           cd _priv && git checkout "${PRIV_BRANCH}" 2>/dev/null || true
           echo "✅ 私库已克隆："; ls
+
+      - name: 版本自检（workflow / 私库脚本）
+        run: |
+          echo "WORKFLOW_VERSION=${WORKFLOW_VERSION:-?}  SPEEDTEST_VERSION=${SPEEDTEST_VERSION:-?}"
+          SCRIPT="_priv/TelegramNode/TG-Link.All.Test.B1.py"
+          if [ -f "$SCRIPT" ]; then
+            VER=$(grep -m1 '^版本：' "$SCRIPT" || true)
+            echo "私库脚本版本行: ${VER:-未找到}"
+            if printf '%s' "$VER" | grep -q 'r05'; then
+              echo "✅ 私库脚本为 r05"
+            else
+              echo "⚠️ 私库脚本不是 r05（私库 VPSscript/TelegramNode/TG-Link.All.Test.B1.py 未同步？）"
+            fi
+          else
+            echo "⚠️ 未找到私库脚本 $SCRIPT"
+          fi
 
       - name: 校验私库凭据文件
         run: |
@@ -381,6 +397,22 @@ jobs:
           git clone --depth 1 "https://x-access-token:${PRIV_PAT}@github.com/${PRIV_REPO}.git" _priv
           cd _priv && git checkout "${PRIV_BRANCH}" 2>/dev/null || true
 
+      - name: 版本自检（workflow / 私库脚本）
+        run: |
+          echo "WORKFLOW_VERSION=${WORKFLOW_VERSION:-?}  SPEEDTEST_VERSION=${SPEEDTEST_VERSION:-?}"
+          SCRIPT="_priv/TelegramNode/TG-Link.All.Test.B1.py"
+          if [ -f "$SCRIPT" ]; then
+            VER=$(grep -m1 '^版本：' "$SCRIPT" || true)
+            echo "私库脚本版本行: ${VER:-未找到}"
+            if printf '%s' "$VER" | grep -q 'r05'; then
+              echo "✅ 私库脚本为 r05"
+            else
+              echo "⚠️ 私库脚本不是 r05（私库 VPSscript/TelegramNode/TG-Link.All.Test.B1.py 未同步？）"
+            fi
+          else
+            echo "⚠️ 未找到私库脚本 $SCRIPT"
+          fi
+
       - name: 缓存 apt 包（避免重复下载系统依赖）
         id: apt-cache
         uses: actions/cache@v6
@@ -447,25 +479,26 @@ jobs:
           WGCF_FILENAME_VERSION="${WGCF_FULL_VERSION#v}"
           curl -fsSL -o wgcf "https://github.com/ViRb3/wgcf/releases/download/${WGCF_FULL_VERSION}/wgcf_${WGCF_FILENAME_VERSION}_linux_amd64"
           chmod +x wgcf
-      - name: 缓存 xcspeedtest 双二进制（v2 主用 + v0.5.1 兜底）
+      - name: 缓存 xcspeedtest 双二进制（v2 主用 + v0.4.22 兜底）
         id: cache-xcspeedtest
         uses: actions/cache@v6
         with:
           path: |
             xcspeedtest
             xcspeedtest_v05
-          key: xcspeedtest-dual-linux-amd64-v2-${{ env.SPEEDTEST_VERSION }}-r3
-          restore-keys: xcspeedtest-dual-linux-amd64-v2-
-      - name: 下载 xcspeedtest（node-quality v2 主用 + speedtest-clash v0.5.1 固定兜底）
+          key: xcspeedtest-dual-linux-amd64-v2-${{ env.SPEEDTEST_VERSION }}-r4
+          restore-keys: |
+            xcspeedtest-dual-linux-amd64-v2-${{ env.SPEEDTEST_VERSION }}-
+      - name: 下载 xcspeedtest（node-quality v2 主用 + speedtest-clash v0.4.22 固定兜底）
         if: steps.cache-xcspeedtest.outputs.cache-hit != 'true' || inputs.force_download == 'true'
         run: |
           set -e
           # 【方案二】同时产出两个二进制，脚本运行时按版本自动选择各自 CLI：
           #   xcspeedtest     = node-quality v2.x（主用，子命令式 evaluate -source ... -jsonl）
-          #   xcspeedtest_v05 = speedtest-clash v0.5.1（固定兜底，-c/-l 旧 CLI）
+          #   xcspeedtest_v05 = speedtest-clash v0.4.22（固定兜底，-c/-l 旧 CLI）
           # 两个二进制各自下载、各自缓存，互不覆盖。
           API="https://api.github.com/repos/xiecang/node-quality/releases"
-          FALLBACK_TAG="${{ env.SPEEDTEST_VERSION }}"   # v0.5.1
+          FALLBACK_TAG="${{ env.SPEEDTEST_VERSION }}"   # v0.4.22
           pick_url() { grep -oE "https://[^\"]+$1" | head -n1; }
           unpack_one() {
             # $1=下载URL  $2=目标文件名
@@ -492,10 +525,16 @@ jobs:
           echo "下载: $V2_URL"
           unpack_one "$V2_URL" xcspeedtest
 
-          # ---- 兜底：speedtest-clash v0.5.1（固定，随 v2 一同打包）----
+          # ---- 兜底：speedtest-clash v0.4.22（固定，随 v2 一同打包）----
           echo "=== 下载固定兜底 speedtest-clash ${FALLBACK_TAG} ==="
-          FB_JSON=$(curl -sSL "${API}/tags/${FALLBACK_TAG}" || true)
-          FB_URL=$(printf '%s' "$FB_JSON" | pick_url 'speedtest-clash_Linux_x86_64\.tar\.gz' || true)
+          # 固定 tag 直链优先（v0.4.22 的 Linux asset 名即 speedtest-clash_Linux_x86_64.tar.gz）；
+          # 直链不可用时再回退 GitHub API 解析，避免 API 限流/正则误匹配。
+          FB_URL="https://github.com/xiecang/node-quality/releases/download/${FALLBACK_TAG}/speedtest-clash_Linux_x86_64.tar.gz"
+          if ! curl --head --fail -sSL "$FB_URL" >/dev/null 2>&1; then
+            echo "⚠️ 直链不可用，回退 API 解析 ${FALLBACK_TAG} asset"
+            FB_JSON=$(curl -sSL "${API}/tags/${FALLBACK_TAG}" || true)
+            FB_URL=$(printf '%s' "$FB_JSON" | pick_url 'speedtest-clash_Linux_x86_64\.tar\.gz' || true)
+          fi
           if [ -z "$FB_URL" ]; then echo "❌ 未找到 speedtest-clash ${FALLBACK_TAG} 下载 URL"; exit 1; fi
           echo "下载: $FB_URL"
           unpack_one "$FB_URL" xcspeedtest_v05
@@ -508,9 +547,13 @@ jobs:
           printf '%s' "$V2_HELP" | grep -qi 'evaluate\|probe-server' \
             && echo "✅ 主用二进制确认为 node-quality v2" \
             || { echo "❌ 主用二进制身份异常"; exit 1; }
-          printf '%s' "$V05_HELP" | grep -q -- '-c' \
-            && echo "✅ 兜底二进制确认为 speedtest-clash v0.x" \
-            || { echo "⚠️ 兜底二进制身份需人工核对"; }
+          if printf '%s' "$V05_HELP" | grep -q -- '-c' && printf '%s' "$V05_HELP" | grep -q -- '-l'; then
+            echo "✅ 兜底二进制确认为 speedtest-clash ${FALLBACK_TAG}（--help 含 -c/-l）"
+          else
+            echo "❌ 兜底二进制身份异常：--help 未同时包含 -c/-l（期望 speedtest-clash ${FALLBACK_TAG}）"
+            printf '%s\n' "$V05_HELP" | head -n 20
+            exit 1
+          fi
       - name: 缓存 clash-speedtest 核心
         id: cache-clash
         uses: actions/cache@v6
@@ -541,7 +584,7 @@ jobs:
           chmod +x clash_core/clash
           echo "✅ clash-speedtest 核心就绪："
           ls -la clash_core/
-      - name: 下载 cloudflared（v2 公网 probe 隧道；失败不阻断，分片自动降级 v0.5.1）
+      - name: 下载 cloudflared（v2 公网 probe 隧道；失败不阻断，分片自动降级 v0.4.22）
         run: |
           # cloudflared quick tunnel（trycloudflare.com）：把分片本地 probe-server(127.0.0.1:8070)
           # 暴露为公网 https 端点，使远端代理节点能回连下载/健康流量（v2 general 必需）。
@@ -552,12 +595,12 @@ jobs:
             chmod +x cloudflared
             echo "✅ cloudflared 就绪"
           else
-            echo "⚠️ cloudflared 下载失败（不影响运行；分片 v2 公网 probe 不可用，将自动降级 v0.5.1）"
+            echo "⚠️ cloudflared 下载失败（不影响运行；分片 v2 公网 probe 不可用，将自动降级 v0.4.22）"
             touch cloudflared
           fi
       - name: 打包工具链
         run: |
-          # 方案二：xcspeedtest（v2 主用）+ xcspeedtest_v05（v0.5.1 兜底）+ cloudflared（v2 公网 probe 隧道）一并打包
+          # 方案二：xcspeedtest（v2 主用）+ xcspeedtest_v05（v0.4.22 兜底）+ cloudflared（v2 公网 probe 隧道）一并打包
           if [ -s cloudflared ]; then
             tar -czf toolchain.tar.gz pylibs mihomo wgcf xcspeedtest xcspeedtest_v05 clash_core cloudflared
           else
@@ -725,61 +768,93 @@ jobs:
       #  而纯 CI runner（CGNAT）无公网入口。此处用 cloudflared 免费 quick tunnel
       #  (trycloudflare.com) 把本地 127.0.0.1:8070 暴露为公网 https 端点，
       #  以 NQ_PROBE_URL + NODE_QUALITY_TOKEN 传给脚本（r04 公网分支：health 预检 + token 注入）；
-      #  隧道失败则优雅跳过 —— 脚本检测到 NQ_PROBE_URL 无效时自动降级 v0.5.1 兜底，本分片不空跑。
+      #  隧道失败则优雅跳过 —— 脚本检测到 NQ_PROBE_URL 无效时自动降级 v0.4.22 兜底，本分片不空跑。
       - name: 启动 v2 公网 probe（本地 probe-server + cloudflared 隧道）
         id: probe-tunnel
         working-directory: ${{ github.workspace }}
         run: |
+          # 所有退出路径都写 .probe_env（含状态/原因），供运行步骤 source 并传给脚本诊断
+          write_probe_env() {
+            # $1=url $2=token $3=status $4=reason
+            {
+              echo "NQ_PROBE_URL='$1'"
+              echo "NODE_QUALITY_TOKEN='$2'"
+              echo "NQ_PROBE_STATUS='$3'"
+              echo "NQ_PROBE_REASON='$4'"
+            } > .probe_env
+          }
+          TOKEN=""
           # cloudflared 是空占位（setup 下载失败时 touch 出的 0 字节文件）→ 跳过
           if [ ! -s cloudflared ]; then
-            echo "⚠️ cloudflared 不可用（setup 下载失败），跳过 v2 公网 probe，本分片将自动降级 v0.5.1"
+            echo "⚠️ cloudflared 不可用（setup 下载失败），跳过 v2 公网 probe，本分片将自动降级 ${SPEEDTEST_VERSION}"
             echo "probe_ok=false" >> "$GITHUB_OUTPUT"
+            write_probe_env "" "" "cloudflared_missing" "cloudflared_not_available"
             exit 0
           fi
           # 每分片独立随机 token：公网入口鉴权 + 防隧道被他人滥用
           TOKEN=$(openssl rand -hex 16 || head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n')
           export NODE_QUALITY_TOKEN="$TOKEN"
           echo "::add-mask::$TOKEN"
-          # 1) 本地 probe-server（回环监听，token 保护公网入口）
-          nohup ./xcspeedtest probe-server -listen 127.0.0.1:8070 -core mihomo >/dev/null 2>&1 &
-          sleep 3
+          # 1) 本地 probe-server（回环监听；token 保护公网入口）
+          nohup ./xcspeedtest probe-server -listen 127.0.0.1:8070 -core mihomo </dev/null >/dev/null 2>&1 &
+          PROBE_PID=$!
+          # 等本地 probe-server 就绪（最多 ~10s）：未就绪则不启动隧道，避免暴露死端口
+          LOCAL_OK=0
+          CODE=000
+          for i in $(seq 1 10); do
+            sleep 1
+            CODE=$(curl -s -o /dev/null -w '%{http_code}' --max-time 2 \
+              -H "Authorization: Bearer $TOKEN" -H 'Accept-Encoding: identity' \
+              http://127.0.0.1:8070/api/v2/probe/health 2>/dev/null || echo 000)
+            if [ "$CODE" = "204" ] || [ "$CODE" = "200" ]; then LOCAL_OK=1; break; fi
+            if ! kill -0 "$PROBE_PID" 2>/dev/null; then break; fi
+          done
+          if [ "$LOCAL_OK" != "1" ]; then
+            echo "⚠️ 本地 probe-server 未就绪（health code=$CODE），跳过 cloudflared 隧道，本分片自动降级 ${SPEEDTEST_VERSION}"
+            echo "probe_ok=false" >> "$GITHUB_OUTPUT"
+            write_probe_env "" "$TOKEN" "probe_server_not_ready" "health_code=${CODE:-000}"
+            exit 0
+          fi
+          echo "✅ 本地 probe-server 就绪（127.0.0.1:8070 health=$CODE）"
           # 2) cloudflared quick tunnel：把 8070 暴露为公网 https（trycloudflare 匿名隧道有 429
-          #    配额限流：失败时 15–45s 退避，最多 6 轮；仍失败则降级 v0.5.1，分片不失败）
+          #    配额限流：失败时 15–45s 退避，最多 5 轮；仍失败则降级 ${SPEEDTEST_VERSION}，分片不失败）
           URL=""
-          for round in $(seq 1 6); do
+          LAST_REASON="tunnel_failed"
+          for round in $(seq 1 5); do
             rm -f cloudflared.log
-            nohup ./cloudflared tunnel --no-autoupdate --url http://127.0.0.1:8070 >cloudflared.log 2>&1 &
+            nohup ./cloudflared tunnel --no-autoupdate --url http://127.0.0.1:8070 </dev/null >cloudflared.log 2>&1 &
             CF_PID=$!
-            for i in $(seq 1 20); do
-              sleep 3
+            for i in $(seq 1 15); do
+              sleep 2
               URL=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' cloudflared.log 2>/dev/null | head -n1 || true)
               [ -n "$URL" ] && break
+              # cloudflared 提前退出（如 429）→ 立即进入退避，不空等整轮
+              if ! kill -0 "$CF_PID" 2>/dev/null; then break; fi
             done
             [ -n "$URL" ] && break
             # 未取到地址：杀隧道，若日志是 429 则退避等待后重试
             kill "$CF_PID" 2>/dev/null || true
             if grep -q '429' cloudflared.log 2>/dev/null; then
+              LAST_REASON="tunnel_429"
               WAIT=$((RANDOM % 30 + 15))
-              echo "⚠️ cloudflared 命中 429 配额限流，${WAIT}s 后重试（$round/6）"
+              echo "⚠️ cloudflared 命中 429 配额限流，${WAIT}s 后重试（$round/5）"
               sleep $WAIT
             else
-              echo "⚠️ cloudflared 隧道未建成（非 429），${round}s 后重试（$round/6）"
+              LAST_REASON="tunnel_failed"
+              echo "⚠️ cloudflared 隧道未建成（非 429），${round}s 后重试（$round/5）"
               sleep $round
             fi
           done
           if [ -n "$URL" ]; then
             echo "✅ v2 公网 probe 就绪: $URL（token 保护，分片独立）"
             echo "probe_ok=true" >> "$GITHUB_OUTPUT"
+            write_probe_env "$URL" "$TOKEN" "tunnel_ok" ""
           else
-            echo "⚠️ cloudflared 隧道未能在 60s 内取到公网地址，本分片自动降级 v0.5.1（日志如下）"
+            echo "⚠️ cloudflared 隧道未能取到公网地址，本分片自动降级 ${SPEEDTEST_VERSION}（日志如下）"
             tail -n 15 cloudflared.log 2>/dev/null || true
             echo "probe_ok=false" >> "$GITHUB_OUTPUT"
+            write_probe_env "" "$TOKEN" "tunnel_failed" "$LAST_REASON"
           fi
-          # env 跨 step 不传递：写入 .probe_env 供运行步骤 source；URL 为空则留空（脚本按「未配置」处理）
-          {
-            echo "NQ_PROBE_URL='$URL'"
-            echo "NODE_QUALITY_TOKEN='$TOKEN'"
-          } > .probe_env
       - name: 校验 v2 公网 probe 就绪状态
         if: ${{ steps.probe-tunnel.outputs.probe_ok == 'true' }}
         run: |
@@ -787,6 +862,7 @@ jobs:
           echo "::add-mask::$NODE_QUALITY_TOKEN"
           # 公网端点 health 预检（带 token，4 次 × 6s 容忍隧道冷启动抖动）
           OK=0
+          CODE=000
           for i in 1 2 3 4; do
             CODE=$(curl -s -o /dev/null -w '%{http_code}' --max-time 6 \
               -H "Authorization: Bearer $NODE_QUALITY_TOKEN" \
@@ -797,11 +873,19 @@ jobs:
           done
           if [ "$OK" = "1" ]; then
             echo "✅ v2 公网 probe health=204，本分片将启用 node-quality v2 全能力测速"
+            {
+              echo "NQ_PROBE_STATUS='ok'"
+              echo "NQ_PROBE_REASON=''"
+            } >> "$GITHUB_WORKSPACE/.probe_env"
           else
             # 不使分片失败：在 .probe_env 追加清空行（source 时后行生效），
-            # 运行步骤据此让脚本自动降级 v0.5.1 兜底
-            echo "❌ v2 公网 probe health 预检失败（code=$CODE），清空 URL，本分片自动降级 v0.5.1"
-            echo "NQ_PROBE_URL=''" >> "$GITHUB_WORKSPACE/.probe_env"
+            # 运行步骤据此让脚本自动降级 ${SPEEDTEST_VERSION} 兜底
+            echo "❌ v2 公网 probe health 预检失败（code=$CODE），清空 URL，本分片自动降级 ${SPEEDTEST_VERSION}"
+            {
+              echo "NQ_PROBE_URL=''"
+              echo "NQ_PROBE_STATUS='health_failed'"
+              echo "NQ_PROBE_REASON='health_code=$CODE'"
+            } >> "$GITHUB_WORKSPACE/.probe_env"
           fi
 
       # === 步骤6：运行测速脚本（仅本分片，FROM_JSON 读取已抓取节点） ===
@@ -832,24 +916,29 @@ jobs:
           NQ_IP_CHECKS: "none"
         run: |
           echo "=== 开始执行测速脚本（分片 ${{ matrix.shard }}/${SHARD_TOTAL}，FROM_JSON 载入节点）==="
+          echo "版本自检: WORKFLOW_VERSION=${WORKFLOW_VERSION:-?} SPEEDTEST_VERSION=${SPEEDTEST_VERSION:-?}"
+          grep -m1 '^版本：' TelegramNode/TG-Link.All.Test.B1.py 2>/dev/null || echo "⚠️ 未找到脚本版本行"
           set -a; . TelegramNode/.secrets.env; set +a
           if [ -n "$TELEGRAM_STRING_SESSION" ]; then echo "::add-mask::$TELEGRAM_STRING_SESSION"; fi
           if [ -n "$ART_PASS" ]; then echo "::add-mask::$ART_PASS"; fi
           # v2 公网 probe（cloudflared 隧道）：.probe_env 由「启动 v2 公网 probe」步骤生成，
-          # 存在则导出 NQ_PROBE_URL/NODE_QUALITY_TOKEN（脚本 r04 公网分支：health 预检 + token 注入）；
-          # 不存在或 URL 为空 → 脚本按「probe 不可达」处理，自动降级 v0.5.1 兜底。
+          # 存在则导出 NQ_PROBE_URL/NODE_QUALITY_TOKEN/NQ_PROBE_STATUS/NQ_PROBE_REASON
+          # （脚本 r05：公网 health 预检 + token 注入 + 降级原因诊断）；
+          # 不存在或 URL 为空 → 脚本按「probe 不可达」处理，自动降级 v0.4.22 兜底。
           # 注意：此处必须 set -a 后再 source，否则变量只进 shell、Python 子进程取不到。
           if [ -f "$GITHUB_WORKSPACE/.probe_env" ]; then
             set -a
             . "$GITHUB_WORKSPACE/.probe_env"
             set +a
-            export NQ_PROBE_URL NODE_QUALITY_TOKEN
+            export NQ_PROBE_URL NODE_QUALITY_TOKEN NQ_PROBE_STATUS NQ_PROBE_REASON
             if [ -n "$NODE_QUALITY_TOKEN" ]; then echo "::add-mask::$NODE_QUALITY_TOKEN"; fi
             if [ -n "$NQ_PROBE_URL" ]; then
-              echo "🌐 本分片 v2 公网 probe: $NQ_PROBE_URL（NODE_QUALITY_TOKEN 已注入）"
+              echo "🌐 本分片 v2 公网 probe: $NQ_PROBE_URL（NODE_QUALITY_TOKEN 已注入，status=${NQ_PROBE_STATUS:-unknown}）"
             else
-              echo "ℹ️ 本分片无可用公网 probe（隧道未建成），脚本将自动降级 v0.5.1"
+              echo "ℹ️ 本分片无可用公网 probe（status=${NQ_PROBE_STATUS:-unknown}，reason=${NQ_PROBE_REASON:-unknown}），脚本将自动降级 ${SPEEDTEST_VERSION}"
             fi
+          else
+            echo "ℹ️ 未找到 .probe_env（probe 隧道步骤未产出），脚本将按默认 NQ_PROBE_URL 处理（CI 下回环不可达会自动降级）"
           fi
           mkdir -p flclashyaml nodes_cache
           if [ ! -f "nodes_cache/all_nodes.json" ]; then
