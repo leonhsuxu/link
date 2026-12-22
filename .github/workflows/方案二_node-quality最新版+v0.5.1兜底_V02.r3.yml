@@ -94,7 +94,7 @@ concurrency:
 # ==================== 环境变量配置 ====================
 env:
   # ==================== 版本 / 仓库配置 ====================
-  WORKFLOW_VERSION: "V02.r1-缓存"
+  WORKFLOW_VERSION: "V02.r4-隧道"
   PRIV_REPO: "leonhsuxu/VPSscript"       # 私库（代码+数据+凭据+产物）
   PRIV_BRANCH: "master"                  # 私库默认分支（若为 main 请改这里）
   GIST_USER: "leonhsuxu"                 # Gist 账号（定时运行时 github.actor 不可靠，故写死）
@@ -225,6 +225,60 @@ jobs:
           fi
           chmod +x wgcf
           echo "wgcf 下载完成。"
+
+      # === WARP 集中注册 + 配置分发（直击并发根因）===
+      # 全运行仅 1 次 register：把 wgcf register/generate 放在本单 job 做，
+      # 产物（wgcf-account.toml + wgcf-profile.conf）打包为 warp-conf artifact
+      # 加密分发给所有测速分片；分片只执行 wg-quick up wgcf（脚本检测到
+      # wgcf-account.toml 已存在即跳过 register，杜绝 20 路并发注册 429）。
+      - name: WARP 集中注册 + 生成配置（全运行仅 1 次，加密分发给所有分片）
+        run: |
+          set -e
+          # 强制清理旧配置：杜绝私库克隆残留的失效账号/配置被复用（每次运行重新注册）
+          rm -f wgcf-account.toml wgcf-profile.conf wgcf-profile.ini wgcf.conf
+          echo "=== wgcf 集中注册（${SHARD_TOTAL:-20} 个分片将共享同一 wgcf 账户，规避 20 路并发 429）==="
+          MAX_REG=3
+          for i in $(seq 1 $MAX_REG); do
+            reg_rc=0
+            ./wgcf register --accept-tos || reg_rc=$?
+            if [ $reg_rc -eq 0 ] && [ -f wgcf-account.toml ]; then
+              echo "✅ 注册成功（第 $i 次尝试）"
+              break
+            fi
+            echo "⚠️ 注册失败（rc=$reg_rc，多为 429 限流，i=$i/$MAX_REG）"
+            if [ $i -lt $MAX_REG ]; then
+              WAIT=$((RANDOM % 30 + 10))
+              echo "   ${WAIT}s 后退避重试..."
+              sleep $WAIT
+            fi
+          done
+          [ -f wgcf-account.toml ] || { echo "❌ wgcf 注册失败（$MAX_REG 次均失败），设 HTTPS_PROXY 可换出口 IP 绕过限流"; exit 1; }
+          ./wgcf generate
+          CFG=""
+          for p in wgcf-profile.conf wgcf-profile.ini wgcf.conf; do
+            [ -f "$p" ] && CFG="$p" && break
+          done
+          [ -n "$CFG" ] || CFG=$(ls wgcf*.ini wgcf*.conf 2>/dev/null | grep -v account | head -n1 || true)
+          [ -n "$CFG" ] || { echo "❌ wgcf generate 未产出配置文件"; ls -la; exit 1; }
+          echo "✅ WARP 配置就绪: wgcf-account.toml + $CFG"
+          # 打包 WARP 配置（ART_PASS 生效则加密，防公库 artifact 全网可见）
+          tar czf warp_conf.tgz wgcf-account.toml "$CFG"
+          set -a; . _priv/TelegramNode/.secrets.env; set +a
+          if [ -n "$ART_PASS" ]; then
+            echo "::add-mask::$ART_PASS"
+            openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:ART_PASS -in warp_conf.tgz -out warp_conf.tgz.enc
+            rm -f warp_conf.tgz
+            echo "🔐 WARP 配置已加密（ART_PASS 生效）"
+          else
+            echo "⚠️ 未设置 ART_PASS，WARP 配置明文上传（建议私库 .secrets.env 配置 ART_PASS）"
+          fi
+      - name: 上传 WARP 配置 artifact（供所有分片复用，分片不再各自注册）
+        uses: actions/upload-artifact@v7
+        with:
+          name: warp-conf
+          path: warp_conf.tgz*
+          if-no-files-found: error
+          retention-days: 1
 
       - name: 抓取并导出节点（SCRAPE_ONLY）
         timeout-minutes: 110
@@ -487,10 +541,28 @@ jobs:
           chmod +x clash_core/clash
           echo "✅ clash-speedtest 核心就绪："
           ls -la clash_core/
+      - name: 下载 cloudflared（v2 公网 probe 隧道；失败不阻断，分片自动降级 v0.5.1）
+        run: |
+          # cloudflared quick tunnel（trycloudflare.com）：把分片本地 probe-server(127.0.0.1:8070)
+          # 暴露为公网 https 端点，使远端代理节点能回连下载/健康流量（v2 general 必需）。
+          set +e
+          LATEST=$(curl -sSL "https://api.github.com/repos/cloudflare/cloudflared/releases/latest" || true)
+          CF_URL=$(printf '%s' "$LATEST" | grep -oE "https://[^\"]*cloudflared-linux-amd64\"" | tr -d '"' | head -n1 || true)
+          if [ -n "$CF_URL" ] && curl -fsSL --retry 3 -o cloudflared "$CF_URL"; then
+            chmod +x cloudflared
+            echo "✅ cloudflared 就绪"
+          else
+            echo "⚠️ cloudflared 下载失败（不影响运行；分片 v2 公网 probe 不可用，将自动降级 v0.5.1）"
+            touch cloudflared
+          fi
       - name: 打包工具链
         run: |
-          # 方案二：xcspeedtest（v2 主用）+ xcspeedtest_v05（v0.5.1 兜底）一并打包
-          tar -czf toolchain.tar.gz pylibs mihomo wgcf xcspeedtest xcspeedtest_v05 clash_core
+          # 方案二：xcspeedtest（v2 主用）+ xcspeedtest_v05（v0.5.1 兜底）+ cloudflared（v2 公网 probe 隧道）一并打包
+          if [ -s cloudflared ]; then
+            tar -czf toolchain.tar.gz pylibs mihomo wgcf xcspeedtest xcspeedtest_v05 clash_core cloudflared
+          else
+            tar -czf toolchain.tar.gz pylibs mihomo wgcf xcspeedtest xcspeedtest_v05 clash_core
+          fi
           ls -lh toolchain.tar.gz
       - name: 上传工具链 artifact
         uses: actions/upload-artifact@v7
@@ -579,6 +651,32 @@ jobs:
           fi
           echo "✅ 节点缓存就绪：$(du -h _priv/nodes_cache/all_nodes.json | cut -f1)"
 
+      # === 步骤4.5：下载 scrape 集中注册的 WARP 配置（ART_PASS 加密），放置到 _priv 根 ===
+      #  分片不再各自 wgcf register（20 路并发注册是 429 限流主因），
+      #  只复用 scrape 单 job 注册好的 wgcf-account.toml + wgcf-profile.conf，
+      #  分片仅执行 wg-quick up wgcf（见脚本 start_cloudflare_warp 的「账户已存在」分支）。
+      - name: 下载 WARP 配置（scrape 产物）
+        uses: actions/download-artifact@v8
+        with:
+          name: warp-conf
+          path: .
+      - name: 解密/解包 WARP 配置到 _priv
+        run: |
+          set -a; . _priv/TelegramNode/.secrets.env; set +a
+          if [ -n "$ART_PASS" ]; then echo "::add-mask::$ART_PASS"; fi
+          # 先清掉私库克隆可能带出的旧账号/配置（防止失效账号被脚本 start_cloudflare_warp 复用）
+          rm -f _priv/wgcf-account.toml _priv/wgcf-profile.conf _priv/wgcf-profile.ini _priv/wgcf.conf
+          if [ -f warp_conf.tgz.enc ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -salt -pass env:ART_PASS -in warp_conf.tgz.enc | tar xz -C _priv
+            echo "🔐 已解密 WARP 配置"
+          elif [ -f warp_conf.tgz ]; then
+            tar xzf warp_conf.tgz -C _priv
+          else
+            echo "❌ 未找到 WARP 配置 artifact（warp_conf.tgz / .enc 均缺失）"; ls -la; exit 1
+          fi
+          echo "--- _priv 下 WARP 配置 ---"
+          ls -la _priv/wgcf-account.toml _priv/wgcf-profile.conf _priv/wgcf-profile.ini _priv/wgcf.conf 2>/dev/null || true
+
       # === 步骤5：把工具链二进制软链进 _priv（脚本以 _priv 为根，路径语义与原版一致） ===
       - name: 软链工具链到 _priv
         run: |
@@ -622,6 +720,90 @@ jobs:
           echo "--- 校验关键软链（仅展示，不因此失败）---"
           ls -la _priv/mihomo _priv/xcspeedtest _priv/clash_core/clash 2>&1 || true
 
+      # === 步骤5.5：v2 公网 probe —— 本地 probe-server + cloudflared 快速隧道 ===
+      #  node-quality v2 的 general 健康/下载流量必须「穿过远端代理节点」回连 probe-url，
+      #  而纯 CI runner（CGNAT）无公网入口。此处用 cloudflared 免费 quick tunnel
+      #  (trycloudflare.com) 把本地 127.0.0.1:8070 暴露为公网 https 端点，
+      #  以 NQ_PROBE_URL + NODE_QUALITY_TOKEN 传给脚本（r04 公网分支：health 预检 + token 注入）；
+      #  隧道失败则优雅跳过 —— 脚本检测到 NQ_PROBE_URL 无效时自动降级 v0.5.1 兜底，本分片不空跑。
+      - name: 启动 v2 公网 probe（本地 probe-server + cloudflared 隧道）
+        id: probe-tunnel
+        working-directory: ${{ github.workspace }}
+        run: |
+          # cloudflared 是空占位（setup 下载失败时 touch 出的 0 字节文件）→ 跳过
+          if [ ! -s cloudflared ]; then
+            echo "⚠️ cloudflared 不可用（setup 下载失败），跳过 v2 公网 probe，本分片将自动降级 v0.5.1"
+            echo "probe_ok=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # 每分片独立随机 token：公网入口鉴权 + 防隧道被他人滥用
+          TOKEN=$(openssl rand -hex 16 || head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n')
+          export NODE_QUALITY_TOKEN="$TOKEN"
+          echo "::add-mask::$TOKEN"
+          # 1) 本地 probe-server（回环监听，token 保护公网入口）
+          nohup ./xcspeedtest probe-server -listen 127.0.0.1:8070 -core mihomo >/dev/null 2>&1 &
+          sleep 3
+          # 2) cloudflared quick tunnel：把 8070 暴露为公网 https（trycloudflare 匿名隧道有 429
+          #    配额限流：失败时 15–45s 退避，最多 6 轮；仍失败则降级 v0.5.1，分片不失败）
+          URL=""
+          for round in $(seq 1 6); do
+            rm -f cloudflared.log
+            nohup ./cloudflared tunnel --no-autoupdate --url http://127.0.0.1:8070 >cloudflared.log 2>&1 &
+            CF_PID=$!
+            for i in $(seq 1 20); do
+              sleep 3
+              URL=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' cloudflared.log 2>/dev/null | head -n1 || true)
+              [ -n "$URL" ] && break
+            done
+            [ -n "$URL" ] && break
+            # 未取到地址：杀隧道，若日志是 429 则退避等待后重试
+            kill "$CF_PID" 2>/dev/null || true
+            if grep -q '429' cloudflared.log 2>/dev/null; then
+              WAIT=$((RANDOM % 30 + 15))
+              echo "⚠️ cloudflared 命中 429 配额限流，${WAIT}s 后重试（$round/6）"
+              sleep $WAIT
+            else
+              echo "⚠️ cloudflared 隧道未建成（非 429），${round}s 后重试（$round/6）"
+              sleep $round
+            fi
+          done
+          if [ -n "$URL" ]; then
+            echo "✅ v2 公网 probe 就绪: $URL（token 保护，分片独立）"
+            echo "probe_ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "⚠️ cloudflared 隧道未能在 60s 内取到公网地址，本分片自动降级 v0.5.1（日志如下）"
+            tail -n 15 cloudflared.log 2>/dev/null || true
+            echo "probe_ok=false" >> "$GITHUB_OUTPUT"
+          fi
+          # env 跨 step 不传递：写入 .probe_env 供运行步骤 source；URL 为空则留空（脚本按「未配置」处理）
+          {
+            echo "NQ_PROBE_URL='$URL'"
+            echo "NODE_QUALITY_TOKEN='$TOKEN'"
+          } > .probe_env
+      - name: 校验 v2 公网 probe 就绪状态
+        if: ${{ steps.probe-tunnel.outputs.probe_ok == 'true' }}
+        run: |
+          set -a; . "$GITHUB_WORKSPACE/.probe_env" 2>/dev/null || true; set +a
+          echo "::add-mask::$NODE_QUALITY_TOKEN"
+          # 公网端点 health 预检（带 token，4 次 × 6s 容忍隧道冷启动抖动）
+          OK=0
+          for i in 1 2 3 4; do
+            CODE=$(curl -s -o /dev/null -w '%{http_code}' --max-time 6 \
+              -H "Authorization: Bearer $NODE_QUALITY_TOKEN" \
+              -H 'Accept-Encoding: identity' \
+              "${NQ_PROBE_URL}/api/v2/probe/health" 2>/dev/null || echo 000)
+            [ "$CODE" = "204" ] && OK=1 && break
+            sleep 2
+          done
+          if [ "$OK" = "1" ]; then
+            echo "✅ v2 公网 probe health=204，本分片将启用 node-quality v2 全能力测速"
+          else
+            # 不使分片失败：在 .probe_env 追加清空行（source 时后行生效），
+            # 运行步骤据此让脚本自动降级 v0.5.1 兜底
+            echo "❌ v2 公网 probe health 预检失败（code=$CODE），清空 URL，本分片自动降级 v0.5.1"
+            echo "NQ_PROBE_URL=''" >> "$GITHUB_WORKSPACE/.probe_env"
+          fi
+
       # === 步骤6：运行测速脚本（仅本分片，FROM_JSON 读取已抓取节点） ===
       - name: 智能网络配置 + 运行测速脚本
         timeout-minutes: 220
@@ -646,11 +828,29 @@ jobs:
           MAX_TEST_WORKERS: "48"
           # —— 方案二：测速后端选择（auto=脚本按二进制身份自动选；v2=强制 node-quality；v05=强制 speedtest-clash）——
           XC_BACKEND: "auto"
+          # —— v2 出口 IP 纯净度检测（none=省时默认；builtin=7源全量最耗时；可指定 ippure,ip-api,ipinfo）——
+          NQ_IP_CHECKS: "none"
         run: |
           echo "=== 开始执行测速脚本（分片 ${{ matrix.shard }}/${SHARD_TOTAL}，FROM_JSON 载入节点）==="
           set -a; . TelegramNode/.secrets.env; set +a
           if [ -n "$TELEGRAM_STRING_SESSION" ]; then echo "::add-mask::$TELEGRAM_STRING_SESSION"; fi
           if [ -n "$ART_PASS" ]; then echo "::add-mask::$ART_PASS"; fi
+          # v2 公网 probe（cloudflared 隧道）：.probe_env 由「启动 v2 公网 probe」步骤生成，
+          # 存在则导出 NQ_PROBE_URL/NODE_QUALITY_TOKEN（脚本 r04 公网分支：health 预检 + token 注入）；
+          # 不存在或 URL 为空 → 脚本按「probe 不可达」处理，自动降级 v0.5.1 兜底。
+          # 注意：此处必须 set -a 后再 source，否则变量只进 shell、Python 子进程取不到。
+          if [ -f "$GITHUB_WORKSPACE/.probe_env" ]; then
+            set -a
+            . "$GITHUB_WORKSPACE/.probe_env"
+            set +a
+            export NQ_PROBE_URL NODE_QUALITY_TOKEN
+            if [ -n "$NODE_QUALITY_TOKEN" ]; then echo "::add-mask::$NODE_QUALITY_TOKEN"; fi
+            if [ -n "$NQ_PROBE_URL" ]; then
+              echo "🌐 本分片 v2 公网 probe: $NQ_PROBE_URL（NODE_QUALITY_TOKEN 已注入）"
+            else
+              echo "ℹ️ 本分片无可用公网 probe（隧道未建成），脚本将自动降级 v0.5.1"
+            fi
+          fi
           mkdir -p flclashyaml nodes_cache
           if [ ! -f "nodes_cache/all_nodes.json" ]; then
             echo "❌ 错误：未找到 nodes_cache/all_nodes.json（scrape 阶段产物缺失）"
