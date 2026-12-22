@@ -1,5 +1,5 @@
 # ============================================================================
-# 版本：V02.r10-并发限流（方案二：node-quality v2 主用 + speedtest-clash v0.4.22 固定兜底；脚本 r09 在 WARP 生效后自建 probe-server+cloudflared 隧道，并限制 v2 evaluate 并发 12 保证带宽测量准确）
+# 版本：V02.r11-云隧道旁路（方案二：node-quality v2 主用 + speedtest-clash v0.4.22 固定兜底；脚本 r10 在 WARP 下让 Cloudflare IPv4 段走原始网络 + 自建 probe 隧道 health 失败重建，保证 20 分片并发下 v2 可用）
 #
 # 架构：
 #   - 本 yml 唯一存放于公库 leonhsuxu/link/.github/workflows/
@@ -99,7 +99,7 @@ concurrency:
 # ==================== 环境变量配置 ====================
 env:
   # ==================== 版本 / 仓库配置 ====================
-  WORKFLOW_VERSION: "V02.r10-并发限流"
+  WORKFLOW_VERSION: "V02.r11-云隧道旁路"
   PRIV_REPO: "leonhsuxu/VPSscript"       # 私库（代码+数据+凭据+产物）
   PRIV_BRANCH: "master"                  # 私库默认分支（若为 main 请改这里）
   GIST_USER: "leonhsuxu"                 # Gist 账号（定时运行时 github.actor 不可靠，故写死）
@@ -179,8 +179,8 @@ jobs:
           if [ -f "$SCRIPT" ]; then
             VER=$(grep -m1 '^版本：' "$SCRIPT" || true)
             echo "私库脚本版本行: ${VER:-未找到}"
-            if printf '%s' "$VER" | grep -qE 'r0[5-9]'; then
-              echo "✅ 私库脚本为 r05-r09"
+            if printf '%s' "$VER" | grep -qE 'r(0[5-9]|10)'; then
+              echo "✅ 私库脚本为 r05-r10"
             else
               echo "⚠️ 私库脚本不是 r05（私库 VPSscript/TelegramNode/TG-Link.All.Test.B1.py 未同步？）"
             fi
@@ -413,8 +413,8 @@ jobs:
           if [ -f "$SCRIPT" ]; then
             VER=$(grep -m1 '^版本：' "$SCRIPT" || true)
             echo "私库脚本版本行: ${VER:-未找到}"
-            if printf '%s' "$VER" | grep -qE 'r0[5-9]'; then
-              echo "✅ 私库脚本为 r05-r09"
+            if printf '%s' "$VER" | grep -qE 'r(0[5-9]|10)'; then
+              echo "✅ 私库脚本为 r05-r10"
             else
               echo "⚠️ 私库脚本不是 r05（私库 VPSscript/TelegramNode/TG-Link.All.Test.B1.py 未同步？）"
             fi
