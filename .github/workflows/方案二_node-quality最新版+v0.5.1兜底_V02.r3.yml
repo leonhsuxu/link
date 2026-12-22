@@ -1,5 +1,5 @@
 # ============================================================================
-# 版本：V02.r7-探针保活（方案二：node-quality v2 主用 + speedtest-clash v0.4.22 固定兜底；脚本 r07；wfr07 增加公网 probe 后台保活，防空闲期边缘连接回收导致 530）
+# 版本：V02.r8-固定隧道版本（方案二：node-quality v2 主用 + speedtest-clash v0.4.22 固定兜底；脚本 r07；wfr08 固定 cloudflared 直链下载 + probe 后台保活防 530）
 #
 # 架构：
 #   - 本 yml 唯一存放于公库 leonhsuxu/link/.github/workflows/
@@ -99,7 +99,7 @@ concurrency:
 # ==================== 环境变量配置 ====================
 env:
   # ==================== 版本 / 仓库配置 ====================
-  WORKFLOW_VERSION: "V02.r7-探针保活"
+  WORKFLOW_VERSION: "V02.r8-固定隧道版本"
   PRIV_REPO: "leonhsuxu/VPSscript"       # 私库（代码+数据+凭据+产物）
   PRIV_BRANCH: "master"                  # 私库默认分支（若为 main 请改这里）
   GIST_USER: "leonhsuxu"                 # Gist 账号（定时运行时 github.actor 不可靠，故写死）
@@ -107,6 +107,7 @@ env:
   SPEEDTEST_VERSION: v0.4.22           # XC Speedtest 兜底版本（优先使用 node-quality 最新版）
   WGCF_VERSION: v2.3.0              # WGCF (Cloudflare Warp) 版本
   CLASH_SPEEDTEST_VERSION: v1.8.6    # Clash-speedtest 核心版本
+  CLOUDFLARED_VERSION: "2026.12.2"   # cloudflared 固定版本（直链下载，避免 GitHub API 限流导致缺失）
   # ==================== 网络控制配置 默认网络配置====================
   WARP_FOR_SCRAPING: "false"
   WARP_FOR_PARSING: "true"
@@ -593,15 +594,33 @@ jobs:
         run: |
           # cloudflared quick tunnel（trycloudflare.com）：把分片本地 probe-server(127.0.0.1:8070)
           # 暴露为公网 https 端点，使远端代理节点能回连下载/健康流量（v2 general 必需）。
+          # 固定版本直链优先：GitHub 匿名 API 会被限流（r8 曾因 API 返回空导致 cloudflared 缺失），
+          # 直链失败再回退 API latest 解析。
           set +e
-          LATEST=$(curl -sSL "https://api.github.com/repos/cloudflare/cloudflared/releases/latest" || true)
-          CF_URL=$(printf '%s' "$LATEST" | grep -oE "https://[^\"]*cloudflared-linux-amd64\"" | tr -d '"' | head -n1 || true)
-          if [ -n "$CF_URL" ] && curl -fsSL --retry 3 -o cloudflared "$CF_URL"; then
+          CF_TAG="${{ env.CLOUDFLARED_VERSION }}"
+          CF_URL=""
+          if [ -n "$CF_TAG" ]; then
+            CF_URL="https://github.com/cloudflare/cloudflared/releases/download/${CF_TAG}/cloudflared-linux-amd64"
+          fi
+          DL_OK=0
+          if [ -n "$CF_URL" ] && curl -fsSL --retry 3 -o cloudflared "$CF_URL" && [ -s cloudflared ]; then
+            DL_OK=1
+            echo "✅ cloudflared 直链下载成功（固定版本 ${CF_TAG}）"
+          else
+            echo "⚠️ cloudflared 固定版本直链下载失败（${CF_TAG}），回退 GitHub API latest"
+            LATEST=$(curl -sSL "https://api.github.com/repos/cloudflare/cloudflared/releases/latest" || true)
+            CF_URL=$(printf '%s' "$LATEST" | grep -oE "https://[^\"]*cloudflared-linux-amd64\"" | tr -d '"' | head -n1 || true)
+            if [ -n "$CF_URL" ] && curl -fsSL --retry 3 -o cloudflared "$CF_URL" && [ -s cloudflared ]; then
+              DL_OK=1
+              echo "✅ cloudflared API 下载成功: $CF_URL"
+            fi
+          fi
+          if [ "$DL_OK" = "1" ]; then
             chmod +x cloudflared
-            echo "✅ cloudflared 就绪"
+            ./cloudflared --version 2>&1 | head -n 1 || true
           else
             echo "⚠️ cloudflared 下载失败（不影响运行；分片 v2 公网 probe 不可用，将自动降级 v0.4.22）"
-            touch cloudflared
+            rm -f cloudflared; touch cloudflared
           fi
       - name: 打包工具链
         run: |
