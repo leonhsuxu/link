@@ -1,5 +1,5 @@
 # ============================================================================
-# 版本：V02.r6-隧道校验（方案二：node-quality v2 主用 + speedtest-clash v0.4.22 固定兜底；
+# 版本：V02.r6-隧道校验（方案二：node-quality v2 主用 + speedtest-clash v0.4.22 固定兜底；脚本 r05 带 probe 状态诊断与提前降级；wfr06 修 cloudflared 就绪判定与 DNS 等待）
 #
 # 架构：
 #   - 本 yml 唯一存放于公库 leonhsuxu/link/.github/workflows/
@@ -175,8 +175,8 @@ jobs:
           if [ -f "$SCRIPT" ]; then
             VER=$(grep -m1 '^版本：' "$SCRIPT" || true)
             echo "私库脚本版本行: ${VER:-未找到}"
-            if printf '%s' "$VER" | grep -q 'r05'; then
-              echo "✅ 私库脚本为 r05"
+            if printf '%s' "$VER" | grep -qE 'r0[56]'; then
+              echo "✅ 私库脚本为 r05/r06"
             else
               echo "⚠️ 私库脚本不是 r05（私库 VPSscript/TelegramNode/TG-Link.All.Test.B1.py 未同步？）"
             fi
@@ -409,8 +409,8 @@ jobs:
           if [ -f "$SCRIPT" ]; then
             VER=$(grep -m1 '^版本：' "$SCRIPT" || true)
             echo "私库脚本版本行: ${VER:-未找到}"
-            if printf '%s' "$VER" | grep -q 'r05'; then
-              echo "✅ 私库脚本为 r05"
+            if printf '%s' "$VER" | grep -qE 'r0[56]'; then
+              echo "✅ 私库脚本为 r05/r06"
             else
               echo "⚠️ 私库脚本不是 r05（私库 VPSscript/TelegramNode/TG-Link.All.Test.B1.py 未同步？）"
             fi
