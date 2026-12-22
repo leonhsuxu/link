@@ -21,7 +21,7 @@
 #    nodes-cache artifact 在私库 .secrets.env 设置 ART_PASS 后自动加密上传。
 # ============================================================================
 
-name: 📚 [Gist]Publiclink.All.Test_多版本1
+name: 📚 [Gist]Publiclink.All.Test_V0.4.17
 # ==================== 触发条件配置 ====================
 # TCP、Clash、XCspeedtest 三合一测速版
 #
