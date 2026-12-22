@@ -1,6 +1,5 @@
 # ============================================================================
-# 版本：V02.r6-隧道校验（方案二：node-quality v2 主用 + speedtest-clash v0.4.22 固定兜底；脚本 r05 带 probe 状态诊断与提前降级；wfr06 修 cloudflared 就绪判定与 DNS 等待）
-#
+# 版本：V02.r6-隧道校验（方案二：node-quality v2 主用 + speedtest-clash v0.4.22 固定兜底；
 # 架构：
 #   - 本 yml 唯一存放于公库 leonhsuxu/link/.github/workflows/
 #     → Actions 分钟按公库计 = 无限免费，不消耗任何私库额度
