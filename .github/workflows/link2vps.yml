@@ -1,5 +1,5 @@
 # ============================================================================
-# 版本：V02.r2-缓存（公库运行私库版；setup 工具链下载加缓存，有缓存则不重下）
+# 版本：V02.r3-缓存（方案一：xcspeedtest 固定 speedtest-clash v0.5.1，脚本零改动，根治 0 成功节点）
 #
 # 架构：
 #   - 本 yml 唯一存放于公库 leonhsuxu/link/.github/workflows/
@@ -400,38 +400,26 @@ jobs:
           path: xcspeedtest
           key: xcspeedtest-linux-amd64-${{ env.SPEEDTEST_VERSION }}
           restore-keys: xcspeedtest-linux-amd64-${{ env.SPEEDTEST_VERSION }}
-      - name: 下载 xcspeedtest（优先 node-quality 最新版，兜底 speedtest-clash v0.5.1）
+      - name: 下载 xcspeedtest（固定 speedtest-clash v0.5.1，脚本 CLI 原生匹配）
         if: steps.cache-xcspeedtest.outputs.cache-hit != 'true' || inputs.force_download == 'true'
         run: |
           set -e
-          # 上游仓库 xiecang/speedtest-clash 已改名为 xiecang/node-quality（同一仓库）。
-          # GitHub API 对旧路径返回 301，curl 必须加 -L 跟随重定向。
-          # 下载优先级：
-          #   1) node-quality 最新版（v2.x，资源名 node-quality_Linux_x86_64.tar.gz，二进制 node-quality）
-          #   2) 兜底 speedtest-clash v0.5.1（v0.x 最终版，资源名 speedtest-clash_Linux_x86_64.tar.gz）
-          API="https://api.github.com/repos/xiecang/node-quality/releases"
-          FALLBACK_TAG="${{ env.SPEEDTEST_VERSION }}"
-          pick_url() { grep -oE "https://[^\"]+$1" | head -n1; }
-
-          # —— 优先级 1：最新版 node-quality（v2.x）——
-          LATEST_JSON=$(curl -sSL "${API}/latest" || true)
-          URL=$(printf '%s' "$LATEST_JSON" | pick_url 'node-quality_Linux_x86_64\.tar\.gz' || true)
-          if [ -n "$URL" ]; then
-            echo "✅ 命中 node-quality 最新版"
-          else
-            # —— 兜底：speedtest-clash v0.5.1 ——
-            echo "⚠️ 最新版无匹配资源，兜底 speedtest-clash ${FALLBACK_TAG}"
-            FB_JSON=$(curl -sSL "${API}/tags/${FALLBACK_TAG}" || true)
-            URL=$(printf '%s' "$FB_JSON" | pick_url 'speedtest-clash_Linux_x86_64\.tar\.gz' || true)
+          # 【方案一】固定 v0.5.1：脚本 xcspeedtest_test_proxy 用的正是旧版 -c/-l 参数，
+          # 与 speedtest-clash v0.x 的 CLI 和输出格式（节点名 + MB/s）完全匹配。
+          # 不再探测 node-quality latest（v2.x 子命令式 CLI 与脚本不兼容，是 0 成功节点的根因）。
+          RELEASE_TAG="${{ env.SPEEDTEST_VERSION }}"   # env.SPEEDTEST_VERSION = v0.5.1
+          echo "🔒 固定下载 speedtest-clash ${RELEASE_TAG}（不使用 node-quality v2）"
+          URL=$(curl -sSL "https://api.github.com/repos/xiecang/node-quality/releases/tags/${RELEASE_TAG}" \
+                | grep -oE 'https://[^"]+speedtest-clash_Linux_x86_64\.tar\.gz' | head -n1)
+          if [ -z "$URL" ]; then
+            echo "❌ 未找到 speedtest-clash ${RELEASE_TAG} 下载 URL"; exit 1
           fi
-          if [ -z "$URL" ]; then echo "❌ 未找到 xcspeedtest 下载 URL（最新版与兜底版均失败）"; exit 1; fi
           echo "下载: $URL"
           wget --tries=5 --timeout=60 -O downloaded_file "$URL"
           if file downloaded_file | grep -q "gzip compressed data"; then
             tar -xzf downloaded_file
-            # 包内二进制名：v2.x 为 node-quality；v0.5.1 为 speedtest-clash；逐个兜底
             BIN=""
-            for c in node-quality speedtest-clash xcspeedtest; do
+            for c in speedtest-clash xcspeedtest; do
               [ -f "$c" ] && BIN="$c" && break
             done
             [ -n "$BIN" ] || { echo "❌ 未找到解压后的二进制文件"; tar -tzf downloaded_file; exit 1; }
@@ -440,7 +428,14 @@ jobs:
           else
             mv downloaded_file xcspeedtest
           fi
-          chmod +x xcspeedtest && ./xcspeedtest --help
+          chmod +x xcspeedtest
+          # 身份自检：确认是 v0.x（-c/-l），若误下成 v2 则立即失败，避免再次静默 0 成功节点
+          HELP=$(./xcspeedtest --help 2>&1 || true)
+          echo "   --help 首行: $(printf '%s' "$HELP" | head -n1)"
+          if printf '%s' "$HELP" | grep -qi 'evaluate\|convert\|probe-server'; then
+            echo "❌ 身份自检失败：下载到的是 node-quality v2（子命令式），与脚本 CLI 不匹配！"; exit 1
+          fi
+          echo "✅ 身份自检通过：speedtest-clash v0.x（-c/-l 参数）"
       - name: 缓存 clash-speedtest 核心
         id: cache-clash
         uses: actions/cache@v6
