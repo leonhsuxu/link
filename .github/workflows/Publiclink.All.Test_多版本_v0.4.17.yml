@@ -96,9 +96,9 @@ on:
         default: false
         type: boolean
       table_max_rows:
-        description: '测速结果表格显示行数（需先开启「显示测速结果」，默认30）'
+        description: '测速结果表格显示行数（需先开启「显示测速结果」，默认10）'
         required: false
-        default: '30'
+        default: '10'
         type: string
 
 # ==================== 并发控制（关键：保护 Telegram session）====================
@@ -624,7 +624,7 @@ jobs:
           # —— 手动运行可选：测速日志显示条数 / 强制重测（忽略缓存）/ 结果表格行数 ——
           MAX_LOG_NUMBER: ${{ github.event_name == 'workflow_dispatch' && inputs.max_log_number || env.MAX_LOG_NUMBER }}
           FORCE_RETEST: ${{ github.event_name == 'workflow_dispatch' && inputs.force_retest || 'false' }}
-          TABLE_MAX_ROWS: ${{ github.event_name == 'workflow_dispatch' && inputs.table_max_rows || '30' }}
+          TABLE_MAX_ROWS: ${{ github.event_name == 'workflow_dispatch' && inputs.table_max_rows || '10' }}
         run: |
           echo "=== 开始执行测速脚本（分片 ${{ matrix.shard }}/${SHARD_TOTAL}，FROM_JSON 载入节点）==="
           echo "ℹ️ MAX_LOG_NUMBER=$MAX_LOG_NUMBER  FORCE_RETEST=$FORCE_RETEST  TABLE_MAX_ROWS=$TABLE_MAX_ROWS"
