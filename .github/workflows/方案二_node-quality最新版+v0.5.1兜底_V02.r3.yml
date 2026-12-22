@@ -1,5 +1,5 @@
 # ============================================================================
-# 版本：V02.r5-兜底v0.4.22（方案二：node-quality v2 主用 + speedtest-clash v0.4.22 固定兜底；脚本 r05 带 probe 状态诊断与提前降级）
+# 版本：V02.r6-隧道校验（方案二：node-quality v2 主用 + speedtest-clash v0.4.22 固定兜底；脚本 r05 带 probe 状态诊断与提前降级；wfr06 修 cloudflared 就绪判定与 DNS 等待）
 #
 # 架构：
 #   - 本 yml 唯一存放于公库 leonhsuxu/link/.github/workflows/
@@ -85,6 +85,11 @@ on:
         required: false
         default: '20'
         type: string
+      disable_speed_cache:
+        description: '禁用速度缓存（调试 v2 测速时强制重测，默认关闭缓存功能不受影响）'
+        required: false
+        default: false
+        type: boolean
 
 # ==================== 并发控制（关键：保护 Telegram session）====================
 concurrency:
@@ -94,7 +99,7 @@ concurrency:
 # ==================== 环境变量配置 ====================
 env:
   # ==================== 版本 / 仓库配置 ====================
-  WORKFLOW_VERSION: "V02.r5-兜底v0.4.22"
+  WORKFLOW_VERSION: "V02.r6-隧道校验"
   PRIV_REPO: "leonhsuxu/VPSscript"       # 私库（代码+数据+凭据+产物）
   PRIV_BRANCH: "master"                  # 私库默认分支（若为 main 请改这里）
   GIST_USER: "leonhsuxu"                 # Gist 账号（定时运行时 github.actor 不可靠，故写死）
@@ -822,17 +827,37 @@ jobs:
           LAST_REASON="tunnel_failed"
           for round in $(seq 1 5); do
             rm -f cloudflared.log
-            nohup ./cloudflared tunnel --no-autoupdate --url http://127.0.0.1:8070 </dev/null >cloudflared.log 2>&1 &
+            # --protocol http2：显式走 TCP 443/7844，避免 runner 上 UDP(QUIC) 不可用导致隧道注册慢/失败
+            nohup ./cloudflared tunnel --no-autoupdate --protocol http2 --url http://127.0.0.1:8070 </dev/null >cloudflared.log 2>&1 &
             CF_PID=$!
+            URL=""
             for i in $(seq 1 15); do
               sleep 2
-              URL=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' cloudflared.log 2>/dev/null | head -n1 || true)
+              URL=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' cloudflared.log 2>/dev/null | grep -vE '^https://(api|www|admin)\.' | head -n1 || true)
               [ -n "$URL" ] && break
               # cloudflared 提前退出（如 429）→ 立即进入退避，不空等整轮
               if ! kill -0 "$CF_PID" 2>/dev/null; then break; fi
             done
-            [ -n "$URL" ] && break
-            # 未取到地址：杀隧道，若日志是 429 则退避等待后重试
+            if [ -n "$URL" ]; then
+              # 必须等 cloudflared 真正注册到边缘连接（Registered tunnel connection）后再交校验，
+              # 否则公网 health 会在隧道数据面未就绪时请求失败。
+              READY=0
+              for i in $(seq 1 15); do
+                if grep -qE 'Registered tunnel connection|Connection .* registered' cloudflared.log 2>/dev/null; then
+                  READY=1
+                  break
+                fi
+                if ! kill -0 "$CF_PID" 2>/dev/null; then break; fi
+                sleep 2
+              done
+              if [ "$READY" = "1" ]; then
+                echo "✅ cloudflared 已注册边缘连接（round=$round）"
+                break
+              fi
+              echo "⚠️ cloudflared 已取到 URL 但未完成边缘注册（round=$round），重建隧道重试"
+              URL=""
+            fi
+            # 未取到地址或未注册成功：杀隧道，若日志是 429 则退避等待后重试
             kill "$CF_PID" 2>/dev/null || true
             if grep -q '429' cloudflared.log 2>/dev/null; then
               LAST_REASON="tunnel_429"
@@ -851,7 +876,7 @@ jobs:
             write_probe_env "$URL" "$TOKEN" "tunnel_ok" ""
           else
             echo "⚠️ cloudflared 隧道未能取到公网地址，本分片自动降级 ${SPEEDTEST_VERSION}（日志如下）"
-            tail -n 15 cloudflared.log 2>/dev/null || true
+            tail -n 25 cloudflared.log 2>/dev/null || true
             echo "probe_ok=false" >> "$GITHUB_OUTPUT"
             write_probe_env "" "$TOKEN" "tunnel_failed" "$LAST_REASON"
           fi
@@ -860,16 +885,28 @@ jobs:
         run: |
           set -a; . "$GITHUB_WORKSPACE/.probe_env" 2>/dev/null || true; set +a
           echo "::add-mask::$NODE_QUALITY_TOKEN"
-          # 公网端点 health 预检（带 token，4 次 × 6s 容忍隧道冷启动抖动）
+          # quick tunnel 的随机子域名 DNS 记录刚创建时可能短暂 NXDOMAIN；
+          # 先等 5s 再查（不要在记录存在前用系统 DNS 查询，否则解析器的 60s 负缓存会吞掉后续重试），
+          # 之后按退避节奏重试，覆盖 DNS 传播与隧道冷启动抖动。
+          sleep 5
           OK=0
           CODE=000
-          for i in 1 2 3 4; do
-            CODE=$(curl -s -o /dev/null -w '%{http_code}' --max-time 6 \
+          RC=0
+          TRY=0
+          for delay in 0 5 10 15 20 35; do
+            TRY=$((TRY + 1))
+            [ "$delay" -gt 0 ] && sleep "$delay"
+            if CODE=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 8 \
               -H "Authorization: Bearer $NODE_QUALITY_TOKEN" \
               -H 'Accept-Encoding: identity' \
-              "${NQ_PROBE_URL}/api/v2/probe/health" 2>/dev/null || echo 000)
-            [ "$CODE" = "204" ] && OK=1 && break
-            sleep 2
+              "${NQ_PROBE_URL}/api/v2/probe/health" 2>/tmp/probe_curl.err); then
+              RC=0
+            else
+              RC=$?
+            fi
+            [ -z "$CODE" ] && CODE=000
+            echo "   probe health 尝试 #$TRY: code=$CODE rc=$RC $(head -c 120 /tmp/probe_curl.err 2>/dev/null | tr '\n' ' ')"
+            if [ "$CODE" = "204" ] || [ "$CODE" = "200" ]; then OK=1; break; fi
           done
           if [ "$OK" = "1" ]; then
             echo "✅ v2 公网 probe health=204，本分片将启用 node-quality v2 全能力测速"
@@ -880,11 +917,13 @@ jobs:
           else
             # 不使分片失败：在 .probe_env 追加清空行（source 时后行生效），
             # 运行步骤据此让脚本自动降级 ${SPEEDTEST_VERSION} 兜底
-            echo "❌ v2 公网 probe health 预检失败（code=$CODE），清空 URL，本分片自动降级 ${SPEEDTEST_VERSION}"
+            echo "❌ v2 公网 probe health 预检失败（code=$CODE rc=$RC），清空 URL，本分片自动降级 ${SPEEDTEST_VERSION}"
+            echo "--- cloudflared.log 末尾 ---"
+            tail -n 20 cloudflared.log 2>/dev/null || true
             {
               echo "NQ_PROBE_URL=''"
               echo "NQ_PROBE_STATUS='health_failed'"
-              echo "NQ_PROBE_REASON='health_code=$CODE'"
+              echo "NQ_PROBE_REASON='health_code=$CODE,curl_rc=$RC'"
             } >> "$GITHUB_WORKSPACE/.probe_env"
           fi
 
@@ -912,6 +951,8 @@ jobs:
           MAX_TEST_WORKERS: "48"
           # —— 方案二：测速后端选择（auto=脚本按二进制身份自动选；v2=强制 node-quality；v05=强制 speedtest-clash）——
           XC_BACKEND: "auto"
+          # —— 调试开关：workflow_dispatch 勾选 disable_speed_cache 时禁用速度缓存，强制重测全部节点 ——
+          SPEED_CACHE_ENABLE: ${{ inputs.disable_speed_cache && 'false' || 'true' }}
           # —— v2 出口 IP 纯净度检测（none=省时默认；builtin=7源全量最耗时；可指定 ippure,ip-api,ipinfo）——
           NQ_IP_CHECKS: "none"
         run: |
