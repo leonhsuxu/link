@@ -1,5 +1,5 @@
 # ============================================================================
-# 版本：V02.r8-固定隧道版本（方案二：node-quality v2 主用 + speedtest-clash v0.4.22 固定兜底；脚本 r07；wfr08 固定 cloudflared 直链下载 + probe 后台保活防 530）
+# 版本：V02.r9-自建探针（方案二：node-quality v2 主用 + speedtest-clash v0.4.22 固定兜底；脚本 r08 在 WARP 生效后自建 probe-server+cloudflared 隧道，避免早期隧道被 WARP 路由切换打断）
 #
 # 架构：
 #   - 本 yml 唯一存放于公库 leonhsuxu/link/.github/workflows/
@@ -99,7 +99,7 @@ concurrency:
 # ==================== 环境变量配置 ====================
 env:
   # ==================== 版本 / 仓库配置 ====================
-  WORKFLOW_VERSION: "V02.r8-固定隧道版本"
+  WORKFLOW_VERSION: "V02.r9-自建探针"
   PRIV_REPO: "leonhsuxu/VPSscript"       # 私库（代码+数据+凭据+产物）
   PRIV_BRANCH: "master"                  # 私库默认分支（若为 main 请改这里）
   GIST_USER: "leonhsuxu"                 # Gist 账号（定时运行时 github.actor 不可靠，故写死）
@@ -108,6 +108,9 @@ env:
   WGCF_VERSION: v2.3.0              # WGCF (Cloudflare Warp) 版本
   CLASH_SPEEDTEST_VERSION: v1.8.6    # Clash-speedtest 核心版本
   CLOUDFLARED_VERSION: "2026.12.2"   # cloudflared 固定版本（直链下载，避免 GitHub API 限流导致缺失）
+  # r08/r09：脚本测速阶段会切到 WARP 网络，早期启动的 cloudflared 隧道连接会被路由切换打断（530）；
+  # 改由脚本在 WARP 生效后的 xcspeedtest 阶段自建 probe-server + cloudflared（跳过下方早期隧道步骤）
+  NQ_PROBE_AUTOSTART: "1"
   # ==================== 网络控制配置 默认网络配置====================
   WARP_FOR_SCRAPING: "false"
   WARP_FOR_PARSING: "true"
@@ -176,8 +179,8 @@ jobs:
           if [ -f "$SCRIPT" ]; then
             VER=$(grep -m1 '^版本：' "$SCRIPT" || true)
             echo "私库脚本版本行: ${VER:-未找到}"
-            if printf '%s' "$VER" | grep -qE 'r0[5-7]'; then
-              echo "✅ 私库脚本为 r05/r06/r07"
+            if printf '%s' "$VER" | grep -qE 'r0[5-8]'; then
+              echo "✅ 私库脚本为 r05-r08"
             else
               echo "⚠️ 私库脚本不是 r05（私库 VPSscript/TelegramNode/TG-Link.All.Test.B1.py 未同步？）"
             fi
@@ -410,8 +413,8 @@ jobs:
           if [ -f "$SCRIPT" ]; then
             VER=$(grep -m1 '^版本：' "$SCRIPT" || true)
             echo "私库脚本版本行: ${VER:-未找到}"
-            if printf '%s' "$VER" | grep -qE 'r0[5-7]'; then
-              echo "✅ 私库脚本为 r05/r06/r07"
+            if printf '%s' "$VER" | grep -qE 'r0[5-8]'; then
+              echo "✅ 私库脚本为 r05-r08"
             else
               echo "⚠️ 私库脚本不是 r05（私库 VPSscript/TelegramNode/TG-Link.All.Test.B1.py 未同步？）"
             fi
@@ -794,6 +797,7 @@ jobs:
       #  以 NQ_PROBE_URL + NODE_QUALITY_TOKEN 传给脚本（r04 公网分支：health 预检 + token 注入）；
       #  隧道失败则优雅跳过 —— 脚本检测到 NQ_PROBE_URL 无效时自动降级 v0.4.22 兜底，本分片不空跑。
       - name: 启动 v2 公网 probe（本地 probe-server + cloudflared 隧道）
+        if: ${{ env.NQ_PROBE_AUTOSTART != '1' }}
         id: probe-tunnel
         working-directory: ${{ github.workspace }}
         run: |
@@ -918,7 +922,7 @@ jobs:
             write_probe_env "" "$TOKEN" "tunnel_failed" "$LAST_REASON"
           fi
       - name: 校验 v2 公网 probe 就绪状态
-        if: ${{ steps.probe-tunnel.outputs.probe_ok == 'true' }}
+        if: ${{ env.NQ_PROBE_AUTOSTART != '1' && steps.probe-tunnel.outputs.probe_ok == 'true' }}
         run: |
           set -a; . "$GITHUB_WORKSPACE/.probe_env" 2>/dev/null || true; set +a
           echo "::add-mask::$NODE_QUALITY_TOKEN"
@@ -990,6 +994,8 @@ jobs:
           MAX_TEST_WORKERS: "48"
           # —— 方案二：测速后端选择（auto=脚本按二进制身份自动选；v2=强制 node-quality；v05=强制 speedtest-clash）——
           XC_BACKEND: "auto"
+          NQ_PROBE_URL: ""
+          NQ_PROBE_AUTOSTART: ${{ env.NQ_PROBE_AUTOSTART }}
           # —— 调试开关：workflow_dispatch 勾选 disable_speed_cache 时禁用速度缓存，强制重测全部节点 ——
           SPEED_CACHE_ENABLE: ${{ inputs.disable_speed_cache && 'false' || 'true' }}
           # —— v2 出口 IP 纯净度检测（none=省时默认；builtin=7源全量最耗时；可指定 ippure,ip-api,ipinfo）——
@@ -1001,11 +1007,10 @@ jobs:
           set -a; . TelegramNode/.secrets.env; set +a
           if [ -n "$TELEGRAM_STRING_SESSION" ]; then echo "::add-mask::$TELEGRAM_STRING_SESSION"; fi
           if [ -n "$ART_PASS" ]; then echo "::add-mask::$ART_PASS"; fi
-          # v2 公网 probe（cloudflared 隧道）：.probe_env 由「启动 v2 公网 probe」步骤生成，
-          # 存在则导出 NQ_PROBE_URL/NODE_QUALITY_TOKEN/NQ_PROBE_STATUS/NQ_PROBE_REASON
-          # （脚本 r05：公网 health 预检 + token 注入 + 降级原因诊断）；
-          # 不存在或 URL 为空 → 脚本按「probe 不可达」处理，自动降级 v0.4.22 兜底。
-          # 注意：此处必须 set -a 后再 source，否则变量只进 shell、Python 子进程取不到。
+          # v2 公网 probe：r09 默认 NQ_PROBE_AUTOSTART=1，跳过早期隧道步骤；
+          # 由脚本在 WARP 生效后的 xcspeedtest 阶段自建 probe-server + cloudflared 隧道
+          # （避免早期 cloudflared 连接被 WARP 路由切换打断导致 HTTP 530）。
+          # 若改为 NQ_PROBE_AUTOSTART=0，则走早期 probe 步骤生成的 .probe_env。
           if [ -f "$GITHUB_WORKSPACE/.probe_env" ]; then
             set -a
             . "$GITHUB_WORKSPACE/.probe_env"
@@ -1018,7 +1023,7 @@ jobs:
               echo "ℹ️ 本分片无可用公网 probe（status=${NQ_PROBE_STATUS:-unknown}，reason=${NQ_PROBE_REASON:-unknown}），脚本将自动降级 ${SPEEDTEST_VERSION}"
             fi
           else
-            echo "ℹ️ 未找到 .probe_env（probe 隧道步骤未产出），脚本将按默认 NQ_PROBE_URL 处理（CI 下回环不可达会自动降级）"
+            echo "ℹ️ 未找到 .probe_env（早期 probe 步骤已跳过或未产出），NQ_PROBE_URL 为空；NQ_PROBE_AUTOSTART=${NQ_PROBE_AUTOSTART:-0} 时由脚本自建公网 probe 隧道"
           fi
           mkdir -p flclashyaml nodes_cache
           if [ ! -f "nodes_cache/all_nodes.json" ]; then
