@@ -37,7 +37,7 @@ name: 📚 [Gist]固定链接节点
 on:
   # 定时执行配置北京时间3:27
   schedule:
-    - cron: '27 19 * * *'
+    - cron: '27 19 * * 5'
   # 支持手动触发工作流，附带输入参数
   workflow_dispatch:
     inputs:
