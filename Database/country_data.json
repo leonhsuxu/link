@@ -1,0 +1,1706 @@
+{
+    "meta": {
+        "version": 3,
+        "description": "country_data 权威数据源：可直接编辑本文件后重新 import 生效；country_data.py 内嵌保底数据仅在本文件缺失时启用",
+        "stats": {
+            "countries": 199,
+            "total_cities": 1411,
+            "total_isps": 717,
+            "avg_cities": 7.1,
+            "avg_isps": 3.6
+        }
+    },
+    "region_priority": ["HK", "TW", "JP", "SG", "KR", "MY", "TH", "IN", "PH", "ID", "VN", "US", "CA", "MX", "GB", "DE", "FR", "RU", "IT", "NL", "CH", "SE", "PL", "ES", "TR", "BR", "AR", "CL", "AU", "NZ", "ZA", "AE", "SA", "IL", "EG", "CN", "MO", "AF", "AM", "AZ", "BH", "BD", "BT", "BN", "KH", "CY", "GE", "IR", "IQ", "JO", "KZ", "KW", "KG", "LA", "LB", "MV", "MN", "MM", "NP", "KP", "OM", "PK", "PS", "QA", "LK", "SY", "TJ", "TL", "TM", "UZ", "YE", "AL", "AD", "AT", "BY", "BE", "BA", "BG", "HR", "CZ", "DK", "EE", "FI", "GR", "HU", "IS", "IE", "XK", "LV", "LI", "LT", "LU", "MT", "MD", "MC", "ME", "MK", "NO", "PT", "RO", "SM", "RS", "SK", "SI", "UA", "VA", "DZ", "AO", "BJ", "BW", "BF", "BI", "CV", "CM", "CF", "TD", "KM", "CG", "CD", "CI", "DJ", "GQ", "ER", "SZ", "ET", "GA", "GM", "GH", "GN", "GW", "KE", "LS", "LR", "LY", "MG", "MW", "ML", "MR", "MU", "MA", "MZ", "NA", "NE", "NG", "RW", "ST", "SN", "SC", "SL", "SO", "SS", "SD", "TZ", "TG", "TN", "UG", "ZM", "ZW", "AG", "BS", "BB", "BZ", "CR", "CU", "DM", "DO", "SV", "GD", "GT", "HT", "HN", "JM", "NI", "PA", "KN", "LC", "VC", "TT", "BO", "CO", "EC", "GY", "PY", "PE", "SR", "UY", "VE", "FJ", "KI", "MH", "FM", "NR", "PW", "PG", "WS", "SB", "TO", "TV", "VU"],
+    "cn_aliases": {
+        "韩国": "KR",
+        "南朝鲜": "KR",
+        "台湾": "TW",
+        "台灣": "TW",
+        "湾": "TW",
+        "香港": "HK",
+        "港": "HK",
+        "澳门": "MO",
+        "澳門": "MO",
+        "俄罗斯": "RU",
+        "俄国": "RU",
+        "美国": "US",
+        "美": "US",
+        "英国": "GB",
+        "英": "GB",
+        "德国": "DE",
+        "德": "DE",
+        "法国": "FR",
+        "法": "FR",
+        "日本": "JP",
+        "日": "JP",
+        "中国": "CN",
+        "中国大陆": "CN",
+        "朝鲜": "KP",
+        "北朝鲜": "KP"
+    },
+    "en_aliases": {
+        "korea": "KR",
+        "south korea": "KR",
+        "republic of korea": "KR",
+        "north korea": "KP",
+        "dprk": "KP",
+        "taiwan": "TW",
+        "rep of china": "TW",
+        "hong kong": "HK",
+        "hk": "HK",
+        "macao": "MO",
+        "macau": "MO",
+        "united states": "US",
+        "usa": "US",
+        "america": "US",
+        "us": "US",
+        "uk": "GB",
+        "britain": "GB",
+        "england": "GB",
+        "great britain": "GB",
+        "russia": "RU",
+        "russian federation": "RU",
+        "south africa": "ZA",
+        "cote divoire": "CI",
+        "ivory coast": "CI",
+        "democratic republic of the congo": "CD",
+        "congo kinshasa": "CD",
+        "republic of the congo": "CG",
+        "congo brazzaville": "CG",
+        "tanzania": "TZ",
+        "united republic of tanzania": "TZ",
+        "vatican": "VA",
+        "vatican city": "VA",
+        "kosovo": "XK",
+        "eswatini": "SZ",
+        "swaziland": "SZ",
+        "turkey": "TR",
+        "turkiye": "TR",
+        "czech republic": "CZ",
+        "czechia": "CZ",
+        "north macedonia": "MK",
+        "bosnia and herzegovina": "BA",
+        "united arab emirates": "AE",
+        "uae": "AE",
+        "saudi arabia": "SA"
+    },
+    "cloud_providers": {
+        "AWS": ["AWS", "Amazon Web Services", "Amazon EC2", "ap-", "ec2-"],
+        "Google Cloud": ["GCP", "Google Cloud", "Google Compute", "goog", "gc-"],
+        "Azure": ["Azure", "Microsoft Azure", "azure"],
+        "Oracle Cloud": ["Oracle Cloud", "OCI", "oracle"],
+        "IBM Cloud": ["IBM Cloud", "SoftLayer"],
+        "DigitalOcean": ["DigitalOcean", "digitalocean"],
+        "Linode": ["Linode", "linode"],
+        "Vultr": ["Vultr", "vultr"],
+        "Cloudflare": ["Cloudflare", "cloudflare"],
+        "Fastly": ["Fastly", "fastly"],
+        "Akamai": ["Akamai", "akamai"],
+        "Hetzner": ["Hetzner", "hetzner"],
+        "OVH": ["OVH", "ovh"],
+        "Scaleway": ["Scaleway", "scaleway"],
+        "LeaseWeb": ["Leaseweb", "leaseweb"],
+        "Tencent Cloud": ["Tencent Cloud", "腾讯云", "tencent"],
+        "Alibaba Cloud": ["Alibaba Cloud", "阿里云", "aliyun"],
+        "Huawei Cloud": ["Huawei Cloud", "华为云", "huaweicloud"],
+        "Baidu Cloud": ["Baidu Cloud", "百度云", "baidubce"],
+        "NTT": ["NTT", "ntt.net"],
+        "Cogent": ["Cogent", "cogentco"],
+        "Hurricane Electric": ["Hurricane Electric", "he.net", "tunnelbroker"],
+        "GTT": ["GTT", "gtt.net"],
+        "Zayo": ["Zayo", "zayo"],
+        "Level3": ["Level3", "level3"]
+    },
+    "countries": [{
+        "code": "AE",
+        "cn": "阿联酋",
+        "en": "United Arab Emirates",
+        "region": "亚洲",
+        "cities": [["迪拜", "Dubai"], ["阿布扎比", "Abu Dhabi"], ["沙迦", "Sharjah"], ["阿治曼", "Ajman"], ["富查伊拉", "Fujairah"], ["哈伊马角", "Ras Al Khaimah"], ["乌姆盖万", "Umm Al Quwain"], ["杰贝阿里", "Jebel Ali"], ["豪尔费坎", "Khor Fakkan"], ["米尔德夫", "Al Mirfa"]],
+        "isps": [["Etisalat", "Etisalat"], ["du", "du"]]
+    },
+    {
+        "code": "AF",
+        "cn": "阿富汗",
+        "en": "Afghanistan",
+        "region": "亚洲",
+        "cities": [["喀布尔", "Kabul"], ["坎大哈", "Kandahar"], ["赫拉特", "Herat"], ["马扎里沙里夫", "Mazar-i-Sharif"], ["贾拉拉巴德", "Jalalabad"]],
+        "isps": [["Afghan Telecom", "Afghan Telecom"], ["Etisalat Afghanistan", "Etisalat Afghanistan"], ["Roshan", "Roshan"], ["MTN Afghanistan", "MTN Afghanistan"]]
+    },
+    {
+        "code": "AM",
+        "cn": "亚美尼亚",
+        "en": "Armenia",
+        "region": "亚洲",
+        "cities": [["埃里温", "Yerevan"], ["久姆里", "Gyumri"], ["瓦纳佐尔", "Vanadzor"]],
+        "isps": [["Rostelecom Armenia", "Rostelecom Armenia"], ["Team", "Team"], ["Ucom", "Ucom"], ["Vivacell MTS", "Vivacell MTS"]]
+    },
+    {
+        "code": "AZ",
+        "cn": "阿塞拜疆",
+        "en": "Azerbaijan",
+        "region": "亚洲",
+        "cities": [["巴库", "Baku"], ["甘贾", "Ganja"], ["苏姆盖特", "Sumqayit"], ["连科兰", "Lankaran"]],
+        "isps": [["Azercell", "Azercell"], ["Bakcell", "Bakcell"], ["Nar", "Nar"], ["Mynet", "Mynet"]]
+    },
+    {
+        "code": "BD",
+        "cn": "孟加拉国",
+        "en": "Bangladesh",
+        "region": "亚洲",
+        "cities": [["达卡", "Dhaka"], ["吉大港", "Chittagong"], ["Khulna", "Khulna"], ["拉杰沙希", "Rajshahi"], ["锡尔赫特", "Sylhet"], ["巴里萨尔", "Barisal"]],
+        "isps": [["Grameenphone", "Grameenphone"], ["Robi", "Robi"], ["Banglalink", "Banglalink"], ["Teletalk", "Teletalk"]]
+    },
+    {
+        "code": "BH",
+        "cn": "巴林",
+        "en": "Bahrain",
+        "region": "亚洲",
+        "cities": [["麦纳麦", "Manama"], ["穆哈拉格", "Muharraq"], ["里法", "Riffa"]],
+        "isps": [["Batelco", "Batelco"], ["Zain Bahrain", "Zain Bahrain"], ["Viva", "Viva"]]
+    },
+    {
+        "code": "BN",
+        "cn": "文莱",
+        "en": "Brunei",
+        "region": "亚洲",
+        "cities": [["斯里巴加湾市", "Bandar Seri Begawan"], ["马来西亚城", "Kuala Belait"], ["诗里亚", "Seria"]],
+        "isps": [["DSTCom", "DSTCom"], ["Telenet", "Telenet"], ["Progresif", "Progresif"]]
+    },
+    {
+        "code": "BT",
+        "cn": "不丹",
+        "en": "Bhutan",
+        "region": "亚洲",
+        "cities": [["廷布", "Thimphu"], ["普那卡", "Punakha"], ["帕罗", "Paro"]],
+        "isps": [["Bhutan Telecom", "Bhutan Telecom"], ["TashiCell", "TashiCell"], ["Druknet", "Druknet"]]
+    },
+    {
+        "code": "CN",
+        "cn": "中国",
+        "en": "China",
+        "region": "亚洲",
+        "cities": [["北京", "Beijing"], ["上海", "Shanghai"], ["广州", "Guangzhou"], ["深圳", "Shenzhen"], ["杭州", "Hangzhou"], ["成都", "Chengdu"], ["武汉", "Wuhan"], ["西安", "Xian"], ["南京", "Nanjing"], ["重庆", "Chongqing"], ["天津", "Tianjin"], ["苏州", "Suzhou"], ["郑州", "Zhengzhou"], ["长沙", "Changsha"], ["青岛", "Qingdao"], ["沈阳", "Shenyang"], ["宁波", "Ningbo"], ["昆明", "Kunming"], ["东莞", "Dongguan"], ["无锡", "Wuxi"], ["佛山", "Foshan"], ["哈尔滨", "Harbin"], ["长春", "Changchun"], ["大连", "Dalian"], ["石家庄", "Shijiazhuang"], ["太原", "Taiyuan"], ["济南", "Jinan"], ["福州", "Fuzhou"], ["厦门", "Xiamen"], ["合肥", "Hefei"], ["南昌", "Nanchang"], ["南宁", "Nanning"], ["贵阳", "Guiyang"], ["兰州", "Lanzhou"], ["乌鲁木齐", "Urumqi"], ["呼和浩特", "Hohhot"], ["海口", "Haikou"], ["银川", "Yinchuan"], ["西宁", "Xining"], ["拉萨", "Lhasa"], ["珠海", "Zhuhai"], ["中山", "Zhongshan"], ["惠州", "Huizhou"], ["温州", "Wenzhou"], ["绍兴", "Shaoxing"], ["嘉兴", "Jiaxing"], ["徐州", "Xuzhou"], ["常州", "Changzhou"], ["南通", "Nantong"], ["泉州", "Quanzhou"], ["洛阳", "Luoyang"], ["唐山", "Tangshan"], ["保定", "Baoding"], ["廊坊", "Langfang"], ["汕头", "Shantou"], ["湛江", "Zhanjiang"], ["桂林", "Guilin"], ["三亚", "Sanya"], ["金华", "Jinhua"], ["台州", "Taizhou"], ["镇江", "Zhenjiang"], ["扬州", "Yangzhou"], ["泰州", "Taizhou(CN-JS)"], ["芜湖", "Wuhu"], ["株洲", "Zhuzhou"], ["襄阳", "Xiangyang"], ["柳州", "Liuzhou"], ["遵义", "Zunyi"], ["包头", "Baotou"], ["洛阳", "Luoyang"], ["吉林", "Jilin"], ["淄博", "Zibo"], ["烟台", "Yantai"], ["威海", "Weihai"], ["潍坊", "Weifang"], ["襄阳", "Xiangyang"], ["大同", "Datong"]],
+        "isps": [["中国电信", "China Telecom"], ["中国联通", "China Unicom"], ["中国移动", "China Mobile"], ["鹏博士", "DrPeng"], ["长城宽带", "GreatWall"], ["天翼云", "CTYun"]]
+    },
+    {
+        "code": "CY",
+        "cn": "塞浦路斯",
+        "en": "Cyprus",
+        "region": "亚洲",
+        "cities": [["尼科西亚", "Nicosia"], ["利马索尔", "Limassol"], ["拉纳卡", "Larnaca"]],
+        "isps": [["Cyta", "Cyta"], ["MTN Cyprus", "MTN Cyprus"], ["PrimeTel", "PrimeTel"], ["Epic", "Epic"]]
+    },
+    {
+        "code": "GE",
+        "cn": "格鲁吉亚",
+        "en": "Georgia",
+        "region": "亚洲",
+        "cities": [["第比利斯", "Tbilisi"], ["巴统", "Batumi"], ["库塔伊西", "Kutaisi"], ["祖格迪迪", "Zugdidi"]],
+        "isps": [["MagtiCom", "MagtiCom"], ["Geocell", "Geocell"], ["Beeline Georgia", "Beeline Georgia"], ["Silknet", "Silknet"]]
+    },
+    {
+        "code": "HK",
+        "cn": "香港",
+        "en": "Hong Kong",
+        "region": "亚洲",
+        "cities": [["香港", "Hong Kong"], ["九龙", "Kowloon"], ["新界", "New Territories"], ["港岛", "Hong Kong Island"], ["沙田", "Sha Tin"], ["屯门", "Tuen Mun"], ["荃湾", "Tsuen Wan"], ["深水埗", "Sham Shui Po"], ["油尖旺", "Yau Tsim Mong"], ["观塘", "Kwun Tong"], ["黄大仙", "Wong Tai Sin"], ["元朗", "Yuen Long"], ["大埔", "Tai Po"], ["葵青", "Kwai Tsing"], ["西贡", "Sai Kung"], ["离岛", "Islands"], ["将军澳", "Tseung Kwan O"], ["天水围", "Tin Shui Wai"], ["上水", "Sheung Shui"], ["粉岭", "Fanling"], ["东涌", "Tung Chung"]],
+        "isps": [["HKBN", "HKBN"], ["HGC", "HGC"], ["PCCW", "PCCW"], ["WTT", "WTT"], ["HKT", "HKT"], ["Netvigator", "Netvigator"], ["CMHK", "CMHK"], ["3 Hong Kong", "3 Hong Kong"], ["SmarTone", "SmarTone"]]
+    },
+    {
+        "code": "ID",
+        "cn": "印度尼西亚",
+        "en": "Indonesia",
+        "region": "亚洲",
+        "cities": [["雅加达", "Jakarta"], ["泗水", "Surabaya"], ["万隆", "Bandung"], ["棉兰", "Medan"], ["三宝垄", "Semarang"], ["望加锡", "Makassar"], ["巴厘", "Bali"], ["日惹", "Yogyakarta"], ["茂物", "Bogor"], ["德博克", "Depok"], ["坦格朗", "Tangerang"], ["勿加泗", "Bekasi"], ["梭罗", "Solo"], ["玛琅", "Malang"], ["巴淡巴塘", "Batam"], ["巨港", "Palembang"], ["万鸦老", "Manado"], ["龙目岛", "Lombok"], ["巴厘巴板", "Balikpapan"]],
+        "isps": [["Telkom Indonesia", "Telkom Indonesia"], ["Indosat", "Indosat"], ["XL Axiata", "XL Axiata"], ["Smartfren", "Smartfren"], ["Biznet", "Biznet"]]
+    },
+    {
+        "code": "IL",
+        "cn": "以色列",
+        "en": "Israel",
+        "region": "亚洲",
+        "cities": [["特拉维夫", "Tel Aviv"], ["耶路撒冷", "Jerusalem"], ["海法", "Haifa"], ["里雄莱锡安", "Rishon LeZion"], ["佩塔提克瓦", "Petah Tikva"], ["阿什杜德", "Ashdod"], ["内坦亚", "Netanya"], ["阿什凯隆", "Ashkelon"], ["埃拉特", "Eilat"], ["莫迪因", "Modiin"]],
+        "isps": [["Bezeq", "Bezeq"], ["Cellcom", "Cellcom"], ["Partner", "Partner"], ["Hot", "Hot"]]
+    },
+    {
+        "code": "IN",
+        "cn": "印度",
+        "en": "India",
+        "region": "亚洲",
+        "cities": [["新德里", "New Delhi"], ["孟买", "Mumbai"], ["班加罗尔", "Bangalore"], ["海得拉巴", "Hyderabad"], ["艾哈迈达巴德", "Ahmedabad"], ["金奈", "Chennai"], ["加尔各答", "Kolkata"], ["浦那", "Pune"], ["斋浦尔", "Jaipur"], ["勒克瑙", "Lucknow"], ["那格浦尔", "Nagpur"], ["坎普尔", "Kanpur"], ["博帕尔", "Bhopal"], ["印多尔", "Indore"], ["苏拉特", "Surat"], ["瓦拉纳西", "Varanasi"], ["阿姆利则", "Amritsar"], ["昌迪加尔", "Chandigarh"], ["科钦", "Kochi"], ["特里凡得琅", "Thiruvananthapuram"], ["维沙卡帕特南", "Visakhapatnam"], ["古尔冈", "Gurugram"], ["诺伊达", "Noida"], ["巴特那", "Patna"], ["古瓦哈提", "Guwahati"], ["西姆拉", "Shimla"], ["果阿", "Goa"]],
+        "isps": [["Airtel", "Airtel"], ["Jio", "Jio"], ["Vodafone Idea", "Vodafone Idea"], ["BSNL", "BSNL"], ["MTNL", "MTNL"], ["Reliance", "Reliance"]]
+    },
+    {
+        "code": "IQ",
+        "cn": "伊拉克",
+        "en": "Iraq",
+        "region": "亚洲",
+        "cities": [["巴格达", "Baghdad"], ["巴士拉", "Basra"], ["摩苏尔", "Mosul"], ["埃尔比勒", "Erbil"], ["纳杰夫", "Najaf"], ["卡尔巴拉", "Karbala"], ["基尔库克", "Kirkuk"]],
+        "isps": [["Zain Iraq", "Zain Iraq"], ["AsiaCell", "AsiaCell"], ["Korek Telecom", "Korek Telecom"]]
+    },
+    {
+        "code": "IR",
+        "cn": "伊朗",
+        "en": "Iran",
+        "region": "亚洲",
+        "cities": [["德黑兰", "Tehran"], ["马什哈德", "Mashhad"], ["伊斯法罕", "Isfahan"], ["卡拉季", "Karaj"], ["设拉子", "Shiraz"], ["大不里士", "Tabriz"], ["库姆", "Qom"], ["大不里士", "Tabriz"]],
+        "isps": [["MCI", "MCI"], ["Hamrahe Aval", "Hamrahe Aval"], ["Rightel", "Rightel"], ["Irancell", "Irancell"]]
+    },
+    {
+        "code": "JO",
+        "cn": "约旦",
+        "en": "Jordan",
+        "region": "亚洲",
+        "cities": [["安曼", "Amman"], ["扎尔卡", "Zarqa"], ["伊尔比德", "Irbid"], ["亚喀巴", "Aqaba"], ["马代巴", "Madaba"]],
+        "isps": [["Zain Jordan", "Zain Jordan"], ["Orange Jordan", "Orange Jordan"], ["Umniah", "Umniah"]]
+    },
+    {
+        "code": "JP",
+        "cn": "日本",
+        "en": "Japan",
+        "region": "亚洲",
+        "cities": [["东京", "Tokyo"], ["大阪", "Osaka"], ["名古屋", "Nagoya"], ["福冈", "Fukuoka"], ["札幌", "Sapporo"], ["横滨", "Yokohama"], ["京都", "Kyoto"], ["神户", "Kobe"], ["仙台", "Sendai"], ["埼玉", "Saitama"], ["千叶", "Chiba"], ["广岛", "Hiroshima"], ["北九州", "Kitakyushu"], ["川崎", "Kawasaki"], ["熊本", "Kumamoto"], ["鹿儿岛", "Kagoshima"], ["静冈", "Shizuoka"], ["冈山", "Okayama"], ["新潟", "Niigata"], ["长崎", "Nagasaki"], ["那霸", "Naha"], ["冲绳", "Okinawa"], ["金泽", "Kanazawa"], ["姬路", "Himeji"], ["宇都宫", "Utsunomiya"], ["大津", "Otsu"], ["和歌山", "Wakayama"], ["松山", "Matsuyama"], ["高松", "Takamatsu"], ["长野", "Nagano"], ["大分", "Oita"], ["宫崎", "Miyazaki"], ["秋田", "Akita"], ["青森", "Aomori"], ["福山", "Fukuyama"], ["横须贺", "Yokosuka"], ["富山", "Toyama"], ["福井", "Fukui"], ["鸟取", "Tottori"], ["松本", "Matsumoto"], ["奈良", "Nara"], ["冈崎", "Okazaki"], ["丰桥", "Toyohashi"], ["八户", "Hachinohe"]],
+        "isps": [["NTT", "NTT"], ["IIJ", "IIJ"], ["GMO", "GMO"], ["KDDI", "KDDI"], ["SoftBank", "SoftBank"], ["So-net", "So-net"], ["OCN", "OCN"], ["BIGLOBE", "BIGLOBE"], ["au", "au"], ["docomo", "docomo"], ["Line", "Line"], ["Sakura", "Sakura"], ["ConoHa", "ConoHa"]]
+    },
+    {
+        "code": "KG",
+        "cn": "吉尔吉斯斯坦",
+        "en": "Kyrgyzstan",
+        "region": "亚洲",
+        "cities": [["比什凯克", "Bishkek"], ["奥什", "Osh"]],
+        "isps": [["Kyrgyz Telecom", "Kyrgyz Telecom"], ["Beeline Kyrgyzstan", "Beeline Kyrgyzstan"], ["MegaLine", "MegaLine"], ["O!", "O!"]]
+    },
+    {
+        "code": "KH",
+        "cn": "柬埔寨",
+        "en": "Cambodia",
+        "region": "亚洲",
+        "cities": [["金边", "Phnom Penh"], ["暹粒", "Siem Reap"], ["西哈努克", "Sihanoukville"], ["马德望", "Battambang"], ["贡布", "Kampot"]],
+        "isps": [["Smart", "Smart"], ["Cellcard", "Cellcard"], ["Metfone", "Metfone"], ["Seatel", "Seatel"]]
+    },
+    {
+        "code": "KP",
+        "cn": "朝鲜",
+        "en": "North Korea",
+        "region": "亚洲",
+        "cities": [["平壤", "Pyongyang"], ["咸兴", "Hamhung"], ["清津", "Chongjin"]],
+        "isps": [["Koryolink", "Koryolink"], ["Star Network", "Star Network"]]
+    },
+    {
+        "code": "KR",
+        "cn": "韩国",
+        "en": "Korea",
+        "region": "亚洲",
+        "cities": [["首尔", "Seoul"], ["釜山", "Busan"], ["仁川", "Incheon"], ["大邱", "Daegu"], ["大田", "Daejeon"], ["光州", "Gwangju"], ["蔚山", "Ulsan"], ["水原", "Suwon"], ["城南", "Seongnam"], ["高阳", "Goyang"], ["全州", "Jeonju"], ["清州", "Cheongju"], ["天安", "Cheonan"], ["晋州", "Jinju"], ["浦项", "Pohang"], ["昌原", "Changwon"], ["群山", "Gunsan"], ["光阳", "Gwangyang"], ["木浦", "Mokpo"], ["顺天", "Suncheon"], ["济州", "Jeju"], ["富川", "Bucheon"], ["安山", "Ansan"], ["安养", "Anyang"], ["平泽", "Pyeongtaek"], ["金海", "Gimhae"], ["庆州", "Gyeongju"]],
+        "isps": [["KT", "KT"], ["SK Telecom", "SK Telecom"], ["LG Uplus", "LG Uplus"], ["SK Broadband", "SK Broadband"], ["Naver Cloud", "Naver Cloud"], ["Kakao Cloud", "Kakao Cloud"]]
+    },
+    {
+        "code": "KW",
+        "cn": "科威特",
+        "en": "Kuwait",
+        "region": "亚洲",
+        "cities": [["科威特城", "Kuwait City"], ["哈瓦利", "Hawalli"], ["费尔瓦尼耶", "Farwaniya"], ["贾赫拉", "Jahra"], ["艾哈迈迪", "Ahmadi"]],
+        "isps": [["Zain Kuwait", "Zain Kuwait"], ["Ooredoo Kuwait", "Ooredoo Kuwait"], ["STC Kuwait", "STC Kuwait"]]
+    },
+    {
+        "code": "KZ",
+        "cn": "哈萨克斯坦",
+        "en": "Kazakhstan",
+        "region": "亚洲",
+        "cities": [["阿斯塔纳", "Astana"], ["阿拉木图", "Almaty"], ["奇姆肯特", "Shymkent"], ["阿克托别", "Aktobe"], ["卡拉干达", "Karaganda"], ["巴甫洛达尔", "Pavlodar"], ["阿特劳", "Atyrau"], ["塔拉兹", "Taraz"]],
+        "isps": [["Kazakhtelecom", "Kazakhtelecom"], ["Beeline Kazakhstan", "Beeline Kazakhstan"], ["Activ", "Activ"], ["Kcell", "Kcell"]]
+    },
+    {
+        "code": "LA",
+        "cn": "老挝",
+        "en": "Laos",
+        "region": "亚洲",
+        "cities": [["万象", "Vientiane"], ["琅勃拉邦", "Luang Prabang"], ["沙湾拿吉", "Savannakhet"], ["巴色", "Pakse"], ["沙耶武里", "Xayaboury"]],
+        "isps": [["Lao Telecom", "Lao Telecom"], ["Unitel", "Unitel"], ["Etlala", "Etlala"], ["Beeline Laos", "Beeline Laos"]]
+    },
+    {
+        "code": "LB",
+        "cn": "黎巴嫩",
+        "en": "Lebanon",
+        "region": "亚洲",
+        "cities": [["贝鲁特", "Beirut"], ["的黎波里", "Tripoli"], ["西顿", "Sidon"]],
+        "isps": [["Ogero", "Ogero"], ["Alfa", "Alfa"], ["Touch", "Touch"], ["MTC", "MTC"]]
+    },
+    {
+        "code": "LK",
+        "cn": "斯里兰卡",
+        "en": "Sri Lanka",
+        "region": "亚洲",
+        "cities": [["科伦坡", "Colombo"], ["康提", "Kandy"], ["加勒", "Galle"], ["尼甘布", "Negombo"], ["亭可马里", "Trincomalee"], ["努沃勒埃利耶", "Nuwara Eliya"], ["贾夫纳", "Jaffna"]],
+        "isps": [["SLT", "SLT"], ["Mobitel", "Mobitel"], ["Dialog", "Dialog"], ["Airtel Sri Lanka", "Airtel Sri Lanka"]]
+    },
+    {
+        "code": "MM",
+        "cn": "缅甸",
+        "en": "Myanmar",
+        "region": "亚洲",
+        "cities": [["内比都", "Naypyidaw"], ["仰光", "Yangon"], ["曼德勒", "Mandalay"], ["妙瓦底", "Myawaddy"], ["东枝", "Taunggyi"]],
+        "isps": [["MPT", "MPT"], ["Ooredoo Myanmar", "Ooredoo Myanmar"], ["Telenor Myanmar", "Telenor Myanmar"], ["Mytel", "Mytel"]]
+    },
+    {
+        "code": "MN",
+        "cn": "蒙古",
+        "en": "Mongolia",
+        "region": "亚洲",
+        "cities": [["乌兰巴托", "Ulaanbaatar"], ["达尔汗", "Darkhan"], ["额尔登特", "Erdenet"], ["乔巴山", "Choibalsan"]],
+        "isps": [["Mobicom", "Mobicom"], ["Unitel", "Unitel"], ["Skytel", "Skytel"], ["G-Mobile", "G-Mobile"]]
+    },
+    {
+        "code": "MO",
+        "cn": "澳门",
+        "en": "Macao",
+        "region": "亚洲",
+        "cities": [["澳门", "Macao"], ["澳门半岛", "Macao Peninsula"], ["氹仔", "Taipa"], ["路环", "Coloane"], ["路氹", "Cotai"]],
+        "isps": [["CTM", "CTM"], ["Three Macau", "Three Macau"], ["SmarTone", "SmarTone"], ["China Telecom Macau", "China Telecom Macau"]]
+    },
+    {
+        "code": "MV",
+        "cn": "马尔代夫",
+        "en": "Maldives",
+        "region": "亚洲",
+        "cities": [["马累", "Male"], ["阿杜", "Addu"], ["富瓦胡穆拉", "Fuvahmulah"], ["胡鲁马累", "Hulhumale"]],
+        "isps": [["Dhiraagu", "Dhiraagu"], ["Ooredoo Maldives", "Ooredoo Maldives"]]
+    },
+    {
+        "code": "MY",
+        "cn": "马来西亚",
+        "en": "Malaysia",
+        "region": "亚洲",
+        "cities": [["吉隆坡", "Kuala Lumpur"], ["槟城", "Penang"], ["新山", "Johor Bahru"], ["怡保", "Ipoh"], ["古晋", "Kuching"], ["亚庇", "Kota Kinabalu"], ["马六甲", "Melaka"], ["八打灵再也", "Petaling Jaya"], ["沙登", "Serdang"], ["蒲种", "Puchong"], ["莎亚南", "Shah Alam"], ["槟岛", "Penang Island"], ["关丹", "Kuantan"], ["瓜拉登嘉楼", "Kuala Terengganu"], ["亚罗士打", "Alor Setar"], ["芙蓉", "Seremban"], ["居銮", "Kluang"], ["纳闽", "Labuan"]],
+        "isps": [["Maxis", "Maxis"], ["Celcom", "Celcom"], ["Digi", "Digi"], ["TIME", "TIME"], ["Unifi", "Unifi"], ["Telekom Malaysia", "Telekom Malaysia"]]
+    },
+    {
+        "code": "NP",
+        "cn": "尼泊尔",
+        "en": "Nepal",
+        "region": "亚洲",
+        "cities": [["加德满都", "Kathmandu"], ["博卡拉", "Pokhara"], ["拉利特普尔", "Lalitpur"], ["奇特旺", "Chitwan"], ["蓝毗尼", "Lumbini"]],
+        "isps": [["Nepal Telecom", "Nepal Telecom"], ["Ncell", "Ncell"], ["Smart Telecom", "Smart Telecom"]]
+    },
+    {
+        "code": "OM",
+        "cn": "阿曼",
+        "en": "Oman",
+        "region": "亚洲",
+        "cities": [["马斯喀特", "Muscat"], ["塞拉莱", "Salalah"], ["苏哈尔", "Sohar"], ["尼兹瓦", "Nizwa"], ["苏尔", "Sur"], ["布莱米", "Buraimi"]],
+        "isps": [["Omantel", "Omantel"], ["Ooredoo Oman", "Ooredoo Oman"]]
+    },
+    {
+        "code": "PH",
+        "cn": "菲律宾",
+        "en": "Philippines",
+        "region": "亚洲",
+        "cities": [["马尼拉", "Manila"], ["宿务", "Cebu"], ["达沃", "Davao"], ["奎松", "Quezon City"], ["卡洛奥坎", "Caloocan"], ["三宝颜", "Zamboanga"], ["马卡蒂", "Makati"], ["帕赛", "Pasay"], ["塔吉格", "Taguig"], ["文珍俞巴", "Muntinlupa"], ["碧瑶", "Baguio"], ["伊洛伊洛", "Iloilo"], ["巴科洛德", "Bacolod"], ["卡加延德奥罗", "Cagayan de Oro"], ["公主港", "Puerto Princesa"], ["克拉克", "Clark"]],
+        "isps": [["PLDT", "PLDT"], ["Globe", "Globe"], ["Smart", "Smart"], ["Converge", "Converge"], ["Sky", "Sky"]]
+    },
+    {
+        "code": "PK",
+        "cn": "巴基斯坦",
+        "en": "Pakistan",
+        "region": "亚洲",
+        "cities": [["伊斯兰堡", "Islamabad"], ["卡拉奇", "Karachi"], ["拉合尔", "Lahore"], ["费萨拉巴德", "Faisalabad"], ["Rawalpindi", "Rawalpindi"], ["白沙瓦", "Peshawar"], ["奎达", "Quetta"], ["木尔坦", "Multan"], ["古吉兰瓦拉", "Gujranwala"], ["锡亚尔科特", "Sialkot"]],
+        "isps": [["PTCL", "PTCL"], ["Jazz", "Jazz"], ["Telenor Pakistan", "Telenor Pakistan"], ["Ufone", "Ufone"], ["Zong", "Zong"]]
+    },
+    {
+        "code": "PS",
+        "cn": "巴勒斯坦",
+        "en": "Palestine",
+        "region": "亚洲",
+        "cities": [["拉马拉", "Ramallah"], ["加沙", "Gaza"], ["伯利恒", "Bethlehem"]],
+        "isps": [["Paltel", "Paltel"], ["Jawwal", "Jawwal"], ["Wataniya Mobile", "Wataniya Mobile"]]
+    },
+    {
+        "code": "QA",
+        "cn": "卡塔尔",
+        "en": "Qatar",
+        "region": "亚洲",
+        "cities": [["多哈", "Doha"], ["赖扬", "Al Rayyan"], ["沃克拉", "Al Wakrah"], ["豪尔", "Al Khor"]],
+        "isps": [["Ooredoo Qatar", "Ooredoo Qatar"], ["Vodafone Qatar", "Vodafone Qatar"]]
+    },
+    {
+        "code": "SA",
+        "cn": "沙特阿拉伯",
+        "en": "Saudi Arabia",
+        "region": "亚洲",
+        "cities": [["利雅得", "Riyadh"], ["吉达", "Jeddah"], ["麦加", "Mecca"], ["麦地那", "Medina"], ["达曼", "Dammam"], ["塔伊夫", "Taif"], ["布赖代", "Buraydah"], ["胡拜尔", "Khobar"], ["延布", "Yanbu"], ["朱拜勒", "Jubail"], ["哈萨", "Al Ahsa"], ["海巴尔", "Khaiber"], ["塔布克", "Tabuk"]],
+        "isps": [["STC", "STC"], ["Saudi Telecom", "Saudi Telecom"], ["Mobily", "Mobily"], ["Zain Saudi", "Zain Saudi"]]
+    },
+    {
+        "code": "SG",
+        "cn": "新加坡",
+        "en": "Singapore",
+        "region": "亚洲",
+        "cities": [["新加坡", "Singapore"], ["裕廊", "Jurong"], ["淡滨尼", "Tampines"], ["兀兰", "Woodlands"], ["樟宜", "Changi"], ["榜鹅", "Punggol"], ["裕廊东", "Jurong East"]],
+        "isps": [["Singtel", "Singtel"], ["StarHub", "StarHub"], ["M1", "M1"], ["MyRepublic", "MyRepublic"], ["ViewQwest", "ViewQwest"], ["Alibaba Cloud", "Alibaba Cloud"]]
+    },
+    {
+        "code": "SY",
+        "cn": "叙利亚",
+        "en": "Syria",
+        "region": "亚洲",
+        "cities": [["大马士革", "Damascus"], ["阿勒颇", "Aleppo"], ["霍姆斯", "Homs"]],
+        "isps": [["Syriatel", "Syriatel"], ["MTN Syria", "MTN Syria"]]
+    },
+    {
+        "code": "TH",
+        "cn": "泰国",
+        "en": "Thailand",
+        "region": "亚洲",
+        "cities": [["曼谷", "Bangkok"], ["清迈", "Chiang Mai"], ["普吉", "Phuket"], ["芭提雅", "Pattaya"], ["清莱", "Chiang Rai"], ["合艾", "Hat Yai"], ["呵叻", "Nakhon Ratchasima"], ["乌隆", "Udon Thani"], ["宋卡", "Songkhla"], ["素叻他尼", "Surat Thani"], ["华欣", "Hua Hin"], ["大城", "Ayutthaya"], ["罗勇", "Rayong"], ["春武里", "Chonburi"], ["乌汶", "Ubon Ratchathani"], ["洛坤", "Nakhon Si Thammarat"]],
+        "isps": [["AIS", "AIS"], ["TrueMove", "TrueMove"], ["DTAC", "DTAC"], ["CAT", "CAT"], ["TOT", "TOT"], ["National Telecom", "National Telecom"]]
+    },
+    {
+        "code": "TJ",
+        "cn": "塔吉克斯坦",
+        "en": "Tajikistan",
+        "region": "亚洲",
+        "cities": [["杜尚别", "Dushanbe"], ["苦盏", "Khujand"], ["库尔干秋别", "Kurgan Tyube"]],
+        "isps": [["Tajiktelecom", "Tajiktelecom"], ["Beeline Tajikistan", "Beeline Tajikistan"], ["MegaFon", "MegaFon"], ["Tcell", "Tcell"]]
+    },
+    {
+        "code": "TL",
+        "cn": "东帝汶",
+        "en": "Timor Leste",
+        "region": "亚洲",
+        "cities": [["帝力", "Dili"], ["包考", "Baucau"]],
+        "isps": [["Timor Telecom", "Timor Telecom"], ["Telemor", "Telemor"], ["Telkomcel", "Telkomcel"]]
+    },
+    {
+        "code": "TM",
+        "cn": "土库曼斯坦",
+        "en": "Turkmenistan",
+        "region": "亚洲",
+        "cities": [["阿什哈巴德", "Ashgabat"], ["土库曼巴希", "Turkmenbashi"], ["马雷", "Mary"]],
+        "isps": [["TurkmenTelecom", "TurkmenTelecom"], ["Altyn Asyr", "Altyn Asyr"], ["Bash", "Bash"]]
+    },
+    {
+        "code": "TR",
+        "cn": "土耳其",
+        "en": "Turkey",
+        "region": "亚洲",
+        "cities": [["伊斯坦布尔", "Istanbul"], ["安卡拉", "Ankara"], ["伊兹密尔", "Izmir"], ["布尔萨", "Bursa"], ["安塔利亚", "Antalya"], ["阿达纳", "Adana"], ["科尼亚", "Konya"], ["开塞利", "Kayseri"], ["埃斯基谢希尔", "Eskisehir"], ["萨姆松", "Samsun"], ["尚勒乌尔法", "Sanliurfa"], ["梅尔辛", "Mersin"], ["特拉布宗", "Trabzon"], ["加济安泰普", "Gaziantep"], ["迪亚巴克尔", "Diyarbakir"]],
+        "isps": [["Turk Telekom", "Turk Telekom"], ["Vodafone Turkey", "Vodafone Turkey"], ["Turkcell", "Turkcell"]]
+    },
+    {
+        "code": "TW",
+        "cn": "台湾",
+        "en": "Taiwan",
+        "region": "亚洲",
+        "cities": [["台北", "Taipei"], ["新北", "New Taipei"], ["台中", "Taichung"], ["台南", "Tainan"], ["高雄", "Kaohsiung"], ["桃园", "Taoyuan"], ["新竹", "Hsinchu"], ["基隆", "Keelung"], ["嘉义", "Chiayi"], ["彰化", "Changhua"], ["南投", "Nantou"], ["云林", "Yunlin"], ["屏东", "Pingtung"], ["宜兰", "Yilan"], ["花莲", "Hualien"], ["台东", "Taitung"], ["苗栗", "Miaoli"], ["斗六", "Douliu"], ["新营", "Xinying"], ["凤山", "Fengshan"], ["板桥", "Banqiao"], ["中坜", "Zhongli"], ["竹北", "Zhubei"]],
+        "isps": [["Hinet", "Hinet"], ["中华电信", "Chunghwa Telecom"], ["台灣大哥大", "Taiwan Mobile"], ["遠傳", "Far EasTone"], ["亞太電信", "APTG"], ["台湾之星", "T Star"], ["Chunghwa", "Chunghwa"]]
+    },
+    {
+        "code": "UZ",
+        "cn": "乌兹别克斯坦",
+        "en": "Uzbekistan",
+        "region": "亚洲",
+        "cities": [["塔什干", "Tashkent"], ["撒马尔罕", "Samarkand"], ["布哈拉", "Bukhara"], ["纳沃伊", "Navoiy"], ["安集延", "Andijan"], ["费尔干纳", "Fergana"]],
+        "isps": [["Uzbektelecom", "Uzbektelecom"], ["Beeline Uzbekistan", "Beeline Uzbekistan"], ["Ucell", "Ucell"], ["Mobiuz", "Mobiuz"]]
+    },
+    {
+        "code": "VN",
+        "cn": "越南",
+        "en": "Vietnam",
+        "region": "亚洲",
+        "cities": [["河内", "Hanoi"], ["胡志明", "Ho Chi Minh"], ["岘港", "Da Nang"], ["海防", "Haiphong"], ["芽庄", "Nha Trang"], ["大叻", "Da Lat"], ["顺化", "Hue"], ["下龙", "Ha Long"], ["南定", "Nam Dinh"], ["宁平", "Ninh Binh"], ["归仁", "Quy Nhon"], ["芹苴", "Can Tho"], ["美奈", "Mui Ne"], ["富国岛", "Phu Quoc"], ["海阳", "Hai Duong"]],
+        "isps": [["VNPT", "VNPT"], ["Viettel", "Viettel"], ["FPT", "FPT"], ["Mobifone", "Mobifone"], ["Vinaphone", "Vinaphone"]]
+    },
+    {
+        "code": "YE",
+        "cn": "也门",
+        "en": "Yemen",
+        "region": "亚洲",
+        "cities": [["萨那", "Sanaa"], ["亚丁", "Aden"], ["塔伊兹", "Taiz"]],
+        "isps": [["Yemen Mobile", "Yemen Mobile"], ["Sabafon", "Sabafon"], ["MTN Yemen", "MTN Yemen"]]
+    },
+    {
+        "code": "AD",
+        "cn": "安道尔",
+        "en": "Andorra",
+        "region": "欧洲",
+        "cities": [["安道尔城", "Andorra la Vella"], ["Escaldes", "Escaldes"], ["圣胡利娅", "Santa Julia"]],
+        "isps": [["Andorra Telecom", "Andorra Telecom"], ["Mobiland", "Mobiland"]]
+    },
+    {
+        "code": "AL",
+        "cn": "阿尔巴尼亚",
+        "en": "Albania",
+        "region": "欧洲",
+        "cities": [["地拉那", "Tirana"], ["都拉斯", "Durres"], ["发罗拉", "Vlore"], ["斯库台", "Shkoder"]],
+        "isps": [["ALBtelecom", "ALBtelecom"], ["Vodafone Albania", "Vodafone Albania"], ["One Telecommunications", "One Telecommunications"]]
+    },
+    {
+        "code": "AT",
+        "cn": "奥地利",
+        "en": "Austria",
+        "region": "欧洲",
+        "cities": [["维也纳", "Vienna"], ["格拉茨", "Graz"], ["林茨", "Linz"], ["萨尔茨堡", "Salzburg"], ["因斯布鲁克", "Innsbruck"], ["克拉根福", "Klagenfurt"], ["韦尔斯", "Wels"], ["多恩比恩", "Dornbirn"]],
+        "isps": [["A1 Telekom", "A1 Telekom"], ["Telekom Austria", "Telekom Austria"], ["Magenta", "Magenta"], ["T-Mobile Austria", "T-Mobile Austria"]]
+    },
+    {
+        "code": "BA",
+        "cn": "波黑",
+        "en": "Bosnia and Herzegovina",
+        "region": "欧洲",
+        "cities": [["萨拉热窝", "Sarajevo"], ["巴尼亚卢卡", "Banja Luka"], ["莫斯塔尔", "Mostar"], ["图兹拉", "Tuzla"]],
+        "isps": [["BH Telecom", "BH Telecom"], ["Telecom Srpske", "Telecom Srpske"], ["HT Eronet", "HT Eronet"]]
+    },
+    {
+        "code": "BE",
+        "cn": "比利时",
+        "en": "Belgium",
+        "region": "欧洲",
+        "cities": [["布鲁塞尔", "Brussels"], ["安特卫普", "Antwerp"], ["根特", "Ghent"], ["列日", "Liege"], ["布鲁日", "Bruges"], ["鲁汶", "Leuven"], ["沙勒罗瓦", "Charleroi"], ["那慕尔", "Namur"]],
+        "isps": [["Proximus", "Proximus"], ["Orange Belgium", "Orange Belgium"], ["Telenet", "Telenet"], ["Base", "Base"]]
+    },
+    {
+        "code": "BG",
+        "cn": "保加利亚",
+        "en": "Bulgaria",
+        "region": "欧洲",
+        "cities": [["索菲亚", "Sofia"], ["普罗夫迪夫", "Plovdiv"], ["瓦尔纳", "Varna"], ["布尔加斯", "Burgas"], ["鲁塞", "Ruse"]],
+        "isps": [["A1 Bulgaria", "A1 Bulgaria"], ["Telenor Bulgaria", "Telenor Bulgaria"], ["Vivacom", "Vivacom"], ["Mtel", "Mtel"]]
+    },
+    {
+        "code": "BY",
+        "cn": "白俄罗斯",
+        "en": "Belarus",
+        "region": "欧洲",
+        "cities": [["明斯克", "Minsk"], ["戈梅利", "Gomel"], ["莫吉廖夫", "Mogilev"], ["格罗德诺", "Grodno"], ["布雷斯特", "Brest"], ["维捷布斯克", "Vitebsk"]],
+        "isps": [["Beltelecom", "Beltelecom"], ["MTS Belarus", "MTS Belarus"], ["life:)", "life:)"], ["A1 Belarus", "A1 Belarus"]]
+    },
+    {
+        "code": "CH",
+        "cn": "瑞士",
+        "en": "Switzerland",
+        "region": "欧洲",
+        "cities": [["苏黎世", "Zurich"], ["日内瓦", "Geneva"], ["巴塞尔", "Basel"], ["伯尔尼", "Bern"], ["洛桑", "Lausanne"], ["卢塞恩", "Lucerne"], ["圣加仑", "St Gallen"], ["洛迦诺", "Locarno"], ["卢加诺", "Lugano"], ["温特图尔", "Winterthur"], ["楚格", "Zug"], ["库尔", "Chur"], ["锡永", "Sion"]],
+        "isps": [["Swisscom", "Swisscom"], ["Sunrise", "Sunrise"], ["Salt", "Salt"], ["UPC", "UPC"]]
+    },
+    {
+        "code": "CZ",
+        "cn": "捷克",
+        "en": "Czech Republic",
+        "region": "欧洲",
+        "cities": [["布拉格", "Prague"], ["布尔诺", "Brno"], ["俄斯特拉发", "Ostrava"], ["比尔森", "Plzen"], ["奥洛穆茨", "Olomouc"], ["利贝雷茨", "Liberec"], ["赫拉德茨-克拉洛韦", "Hradec Kralove"]],
+        "isps": [["O2 Czech", "O2 Czech"], ["Czech Telecom", "Czech Telecom"], ["T-Mobile Czech", "T-Mobile Czech"], ["Vodafone Czech", "Vodafone Czech"]]
+    },
+    {
+        "code": "DE",
+        "cn": "德国",
+        "en": "Germany",
+        "region": "欧洲",
+        "cities": [["法兰克福", "Frankfurt"], ["慕尼黑", "Munich"], ["柏林", "Berlin"], ["汉堡", "Hamburg"], ["科隆", "Cologne"], ["斯图加特", "Stuttgart"], ["杜塞尔多夫", "Dusseldorf"], ["多特蒙德", "Dortmund"], ["埃森", "Essen"], ["莱比锡", "Leipzig"], ["不来梅", "Bremen"], ["德累斯顿", "Dresden"], ["纽伦堡", "Nuremberg"], ["波恩", "Bonn"], ["基尔", "Kiel"], ["罗斯托克", "Rostock"], ["马格德堡", "Magdeburg"], ["哈勒", "Halle"], ["美因茨", "Mainz"], ["威斯巴登", "Wiesbaden"], ["卡塞尔", "Kassel"], ["雷根斯堡", "Regensburg"], ["奥格斯堡", "Augsburg"], ["乌尔姆", "Ulm"], ["亚琛", "Aachen"], ["明斯特", "Muenster"], ["卡尔斯鲁厄", "Karlsruhe"], ["弗莱堡", "Freiburg"], ["萨尔布吕肯", "Saarbruecken"], ["什未林", "Schwerin"], ["耶拿", "Jena"], ["腓特烈港", "Friedrichshafen"]],
+        "isps": [["Hetzner", "Hetzner"], ["Deutsche Telekom", "Deutsche Telekom"], ["Vodafone", "Vodafone"], ["1&1", "1&1"], ["O2", "O2"], ["Telefonica", "Telefonica"], ["Contabo", "Contabo"], ["Netcup", "Netcup"]]
+    },
+    {
+        "code": "DK",
+        "cn": "丹麦",
+        "en": "Denmark",
+        "region": "欧洲",
+        "cities": [["哥本哈根", "Copenhagen"], ["奥胡斯", "Aarhus"], ["欧登塞", "Odense"], ["奥尔堡", "Aalborg"], ["埃斯比约", "Esbjerg"], ["兰讷斯", "Randers"], ["科灵", "Kolding"]],
+        "isps": [["TDC", "TDC"], ["Telenor Denmark", "Telenor Denmark"], ["Telia Denmark", "Telia Denmark"], ["3 Denmark", "3 Denmark"]]
+    },
+    {
+        "code": "EE",
+        "cn": "爱沙尼亚",
+        "en": "Estonia",
+        "region": "欧洲",
+        "cities": [["塔林", "Tallinn"], ["塔尔图", "Tartu"], ["纳尔瓦", "Narva"], ["派尔努", "Parnu"]],
+        "isps": [["Telia Estonia", "Telia Estonia"], ["Elisa", "Elisa"], ["Estonian Telecom", "Estonian Telecom"]]
+    },
+    {
+        "code": "ES",
+        "cn": "西班牙",
+        "en": "Spain",
+        "region": "欧洲",
+        "cities": [["马德里", "Madrid"], ["巴塞罗那", "Barcelona"], ["瓦伦西亚", "Valencia"], ["塞维利亚", "Seville"], ["萨拉戈萨", "Zaragoza"], ["马拉加", "Malaga"], ["穆尔西亚", "Murcia"], ["毕尔巴鄂", "Bilbao"], ["格拉纳达", "Granada"], ["科尔多瓦", "Cordoba"], ["阿利坎特", "Alicante"], ["帕尔马", "Palma"], ["圣塞巴斯蒂安", "San Sebastian"], ["奥维耶多", "Oviedo"], ["希洪", "Gijon"], ["布尔戈斯", "Burgos"], ["莱昂", "Leon"], ["托莱多", "Toledo"], ["韦尔瓦", "Huelva"], ["加的斯", "Cadiz"], ["赫罗纳", "Girona"], ["维多利亚", "Vitoria"]],
+        "isps": [["Movistar", "Movistar"], ["Vodafone Spain", "Vodafone Spain"], ["Orange Spain", "Orange Spain"], ["MasMovil", "MasMovil"], ["Yoigo", "Yoigo"]]
+    },
+    {
+        "code": "FI",
+        "cn": "芬兰",
+        "en": "Finland",
+        "region": "欧洲",
+        "cities": [["赫尔辛基", "Helsinki"], ["埃斯波", "Espoo"], ["坦佩雷", "Tampere"], ["图尔库", "Turku"], ["奥卢", "Oulu"], ["罗瓦涅米", "Rovaniemi"], ["于韦斯屈莱", "Jyvaskyla"], ["库奥皮奥", "Kuopio"], ["拉普兰塔", "Lappeenranta"]],
+        "isps": [["Telia Finland", "Telia Finland"], ["DNA", "DNA"], ["Elisa", "Elisa"], ["Finnet", "Finnet"]]
+    },
+    {
+        "code": "FR",
+        "cn": "法国",
+        "en": "France",
+        "region": "欧洲",
+        "cities": [["巴黎", "Paris"], ["马赛", "Marseille"], ["里昂", "Lyon"], ["图卢兹", "Toulouse"], ["尼斯", "Nice"], ["南特", "Nantes"], ["斯特拉斯堡", "Strasbourg"], ["蒙彼利埃", "Montpellier"], ["波尔多", "Bordeaux"], ["里尔", "Lille"], ["雷恩", "Rennes"], ["图尔", "Tours"], ["第戎", "Dijon"], ["格勒诺布尔", "Grenoble"], ["安纳西", "Annecy"], ["戛纳", "Cannes"], ["土伦", "Toulon"], ["鲁昂", "Rouen"], ["勒阿弗尔", "Le Havre"], ["亚眠", "Amiens"], ["兰斯", "Reims"], ["梅斯", "Metz"], ["南锡", "Nancy"], ["克莱蒙费朗", "Clermont-Ferrand"], ["佩皮尼昂", "Perpignan"], ["布雷斯特", "Brest"], ["洛里昂", "Lorient"], ["拉罗谢尔", "La Rochelle"], ["贝桑松", "Besancon"], ["阿维尼翁", "Avignon"], ["尼姆", "Nimes"]],
+        "isps": [["Orange", "Orange"], ["Free", "Free"], ["SFR", "SFR"], ["Bouygues Telecom", "Bouygues Telecom"], ["OVH", "OVH"], ["Scaleway", "Scaleway"], ["Freebox", "Freebox"]]
+    },
+    {
+        "code": "GB",
+        "cn": "英国",
+        "en": "United Kingdom",
+        "region": "欧洲",
+        "cities": [["伦敦", "London"], ["曼彻斯特", "Manchester"], ["伯明翰", "Birmingham"], ["利兹", "Leeds"], ["格拉斯哥", "Glasgow"], ["利物浦", "Liverpool"], ["纽卡斯尔", "Newcastle"], ["谢菲尔德", "Sheffield"], ["布里斯托", "Bristol"], ["爱丁堡", "Edinburgh"], ["莱斯特", "Leicester"], ["布赖顿", "Brighton"], ["牛津", "Oxford"], ["剑桥", "Cambridge"], ["诺丁汉", "Nottingham"], ["南安普敦", "Southampton"], ["加的夫", "Cardiff"], ["贝尔法斯特", "Belfast"], ["考文垂", "Coventry"], ["赫尔", "Hull"], ["斯托克", "Stoke"], ["桑德兰", "Sunderland"], ["斯旺西", "Swansea"], ["德比", "Derby"], ["普利茅斯", "Plymouth"], ["朴茨茅斯", "Portsmouth"], ["雷丁", "Reading"], ["米尔顿凯恩斯", "Milton Keynes"], ["卢顿", "Luton"], ["诺威奇", "Norwich"], ["因弗内斯", "Inverness"]],
+        "isps": [["BT", "BT"], ["Virgin Media", "Virgin Media"], ["Sky", "Sky"], ["TalkTalk", "TalkTalk"], ["EE", "EE"], ["Vodafone UK", "Vodafone UK"], ["O2", "O2"], ["Three", "Three"], ["Plusnet", "Plusnet"], ["Andrews & Arnold", "Andrews & Arnold"]]
+    },
+    {
+        "code": "GR",
+        "cn": "希腊",
+        "en": "Greece",
+        "region": "欧洲",
+        "cities": [["雅典", "Athens"], ["塞萨洛尼基", "Thessaloniki"], ["比雷埃夫斯", "Piraeus"], ["帕特雷", "Patras"], ["伊拉克利翁", "Heraklion"], ["拉里萨", "Larissa"], ["沃洛斯", "Volos"], ["罗德岛", "Rhodes"]],
+        "isps": [["OTE", "OTE"], ["Cosmote", "Cosmote"], ["Vodafone Greece", "Vodafone Greece"], ["Wind", "Wind"]]
+    },
+    {
+        "code": "HR",
+        "cn": "克罗地亚",
+        "en": "Croatia",
+        "region": "欧洲",
+        "cities": [["萨格勒布", "Zagreb"], ["斯普利特", "Split"], ["里耶卡", "Rijeka"], ["杜布罗夫尼克", "Dubrovnik"], ["扎达尔", "Zadar"], ["奥西耶克", "Osijek"]],
+        "isps": [["Hrvatski Telekom", "Hrvatski Telekom"], ["A1 Croatia", "A1 Croatia"], ["Telemach", "Telemach"]]
+    },
+    {
+        "code": "HU",
+        "cn": "匈牙利",
+        "en": "Hungary",
+        "region": "欧洲",
+        "cities": [["布达佩斯", "Budapest"], ["德布勒森", "Debrecen"], ["塞格德", "Szeged"], ["佩奇", "Pecs"], ["米什科尔茨", "Miskolc"], ["杰尔", "Gyor"]],
+        "isps": [["Magyar Telekom", "Magyar Telekom"], ["Vodafone Hungary", "Vodafone Hungary"], ["Telenor Hungary", "Telenor Hungary"], ["Invitel", "Invitel"]]
+    },
+    {
+        "code": "IE",
+        "cn": "爱尔兰",
+        "en": "Ireland",
+        "region": "欧洲",
+        "cities": [["都柏林", "Dublin"], ["科克", "Cork"], ["利默里克", "Limerick"], ["戈尔韦", "Galway"], ["沃特福德", "Waterford"]],
+        "isps": [["Eir", "Eir"], ["Vodafone Ireland", "Vodafone Ireland"], ["Three Ireland", "Three Ireland"], ["Imagine", "Imagine"]]
+    },
+    {
+        "code": "IS",
+        "cn": "冰岛",
+        "en": "Iceland",
+        "region": "欧洲",
+        "cities": [["雷克雅未克", "Reykjavik"], ["科帕沃于尔", "Kopavogur"], ["阿克雷里", "Akureyri"], ["凯夫拉维克", "Keflavik"]],
+        "isps": [["Síminn", "Síminn"], ["Vodafone Iceland", "Vodafone Iceland"], ["Nova", "Nova"]]
+    },
+    {
+        "code": "IT",
+        "cn": "意大利",
+        "en": "Italy",
+        "region": "欧洲",
+        "cities": [["罗马", "Rome"], ["米兰", "Milan"], ["那不勒斯", "Naples"], ["都灵", "Turin"], ["佛罗伦萨", "Florence"], ["威尼斯", "Venice"], ["博洛尼亚", "Bologna"], ["热那亚", "Genoa"], ["巴勒莫", "Palermo"], ["维罗纳", "Verona"], ["帕多瓦", "Padua"], ["的里雅斯特", "Trieste"], ["布雷西亚", "Brescia"], ["帕尔马", "Parma"], ["摩德纳", "Modena"], ["佩鲁贾", "Perugia"], ["拉奎拉", "L'Aquila"], ["卡利亚里", "Cagliari"], ["巴里", "Bari"], ["卡塔尼亚", "Catania"], ["墨西拿", "Messina"], ["雷焦卡拉布里亚", "Reggio Calabria"], ["安科纳", "Ancona"], ["佩斯卡拉", "Pescara"], ["萨勒诺", "Salerno"], ["卡坦扎罗", "Catanzaro"], ["特伦托", "Trento"]],
+        "isps": [["TIM", "TIM"], ["Vodafone Italy", "Vodafone Italy"], ["Wind Tre", "Wind Tre"], ["Fastweb", "Fastweb"], ["Aruba", "Aruba"]]
+    },
+    {
+        "code": "LI",
+        "cn": "列支敦士登",
+        "en": "Liechtenstein",
+        "region": "欧洲",
+        "cities": [["瓦杜兹", "Vaduz"], ["沙恩", "Schaan"], ["巴尔策斯", "Balzers"]],
+        "isps": [["Liechtensteinische Post", "Liechtensteinische Post"], ["Telecom Liechtenstein", "Telecom Liechtenstein"]]
+    },
+    {
+        "code": "LT",
+        "cn": "立陶宛",
+        "en": "Lithuania",
+        "region": "欧洲",
+        "cities": [["维尔纽斯", "Vilnius"], ["考纳斯", "Kaunas"], ["克莱佩达", "Klaipeda"], ["希奥利艾", "Siauliai"]],
+        "isps": [["Telia Lithuania", "Telia Lithuania"], ["Bite", "Bite"], ["Tele2 Lithuania", "Tele2 Lithuania"]]
+    },
+    {
+        "code": "LU",
+        "cn": "卢森堡",
+        "en": "Luxembourg",
+        "region": "欧洲",
+        "cities": [["卢森堡市", "Luxembourg City"], ["埃施", "Esch-sur-Alzette"], ["迪弗当日", "Differdange"]],
+        "isps": [["POST Luxembourg", "POST Luxembourg"], ["Tango", "Tango"], ["Orange Luxembourg", "Orange Luxembourg"]]
+    },
+    {
+        "code": "LV",
+        "cn": "拉脱维亚",
+        "en": "Latvia",
+        "region": "欧洲",
+        "cities": [["里加", "Riga"], ["陶格夫匹尔斯", "Daugavpils"], ["利耶帕亚", "Liepaja"]],
+        "isps": [["LMT", "LMT"], ["Tele2 Latvia", "Tele2 Latvia"], ["Bite Latvija", "Bite Latvija"]]
+    },
+    {
+        "code": "MC",
+        "cn": "摩纳哥",
+        "en": "Monaco",
+        "region": "欧洲",
+        "cities": [["摩纳哥城", "Monaco"], ["拉康达明", "La Condamine"], ["枫维耶", "Fontvieille"]],
+        "isps": [["Monaco Telecom", "Monaco Telecom"]]
+    },
+    {
+        "code": "MD",
+        "cn": "摩尔多瓦",
+        "en": "Moldova",
+        "region": "欧洲",
+        "cities": [["基希讷乌", "Chisinau"], ["蒂拉斯波尔", "Tiraspol"], ["伯尔齐", "Balti"]],
+        "isps": [["Moldtelecom", "Moldtelecom"], ["Orange Moldova", "Orange Moldova"], ["IDC", "IDC"], ["Unite", "Unite"]]
+    },
+    {
+        "code": "ME",
+        "cn": "黑山",
+        "en": "Montenegro",
+        "region": "欧洲",
+        "cities": [["波德戈里察", "Podgorica"], ["尼克希奇", "Niksic"], ["科托尔", "Kotor"]],
+        "isps": [["Telenor Montenegro", "Telenor Montenegro"], ["mtel", "mtel"], ["Mobilna Crne Gore", "Mobilna Crne Gore"]]
+    },
+    {
+        "code": "MK",
+        "cn": "北马其顿",
+        "en": "North Macedonia",
+        "region": "欧洲",
+        "cities": [["斯科普里", "Skopje"], ["比托拉", "Bitola"], ["库马诺沃", "Kumanovo"]],
+        "isps": [["Makedonski Telekom", "Makedonski Telekom"], ["A1 Macedonia", "A1 Macedonia"], ["Blizoo", "Blizoo"]]
+    },
+    {
+        "code": "MT",
+        "cn": "马耳他",
+        "en": "Malta",
+        "region": "欧洲",
+        "cities": [["瓦莱塔", "Valletta"], ["斯利马", "Sliema"], ["圣保罗湾", "St Pauls Bay"]],
+        "isps": [["GO Malta", "GO Malta"], ["Melita", "Melita"], ["Vodafone Malta", "Vodafone Malta"]]
+    },
+    {
+        "code": "NL",
+        "cn": "荷兰",
+        "en": "Netherlands",
+        "region": "欧洲",
+        "cities": [["阿姆斯特丹", "Amsterdam"], ["鹿特丹", "Rotterdam"], ["海牙", "The Hague"], ["乌得勒支", "Utrecht"], ["埃因霍温", "Eindhoven"], ["蒂尔堡", "Tilburg"], ["格罗宁根", "Groningen"], ["阿尔梅勒", "Almere"], ["布雷达", "Breda"], ["奈梅亨", "Nijmegen"], ["恩斯赫德", "Enschede"], ["哈勒姆", "Haarlem"], ["多德雷赫特", "Dordrecht"], ["马斯特里赫特", "Maastricht"]],
+        "isps": [["KPN", "KPN"], ["Ziggo", "Ziggo"], ["VodafoneZiggo", "VodafoneZiggo"], ["T-Mobile Netherlands", "T-Mobile Netherlands"], ["LeaseWeb", "LeaseWeb"], ["i3D", "i3D"]]
+    },
+    {
+        "code": "NO",
+        "cn": "挪威",
+        "en": "Norway",
+        "region": "欧洲",
+        "cities": [["奥斯陆", "Oslo"], ["卑尔根", "Bergen"], ["特隆赫姆", "Trondheim"], ["斯塔万格", "Stavanger"], ["特罗姆瑟", "Tromso"], ["克里斯蒂安桑", "Kristiansand"], ["德拉门", "Drammen"], ["弗雷德里克斯塔", "Fredrikstad"], ["博德", "Bodo"], ["奥勒松", "Alesund"]],
+        "isps": [["Telenor Norway", "Telenor Norway"], ["Telia Norway", "Telia Norway"], ["ICE", "ICE"], ["Altibox", "Altibox"]]
+    },
+    {
+        "code": "PL",
+        "cn": "波兰",
+        "en": "Poland",
+        "region": "欧洲",
+        "cities": [["华沙", "Warsaw"], ["克拉科夫", "Krakow"], ["罗兹", "Lodz"], ["弗罗茨瓦夫", "Wroclaw"], ["波兹南", "Poznan"], ["格但斯克", "Gdansk"], ["什切青", "Szczecin"], ["卢布林", "Lublin"], ["凯尔采", "Kielce"], ["比亚韦斯托克", "Bialystok"], ["奥尔什丁", "Olsztyn"], ["托伦", "Torun"], ["拉多姆", "Radom"], ["卡托维兹", "Katowice"], ["热舒夫", "Rzeszow"], ["格丁尼亚", "Gdynia"]],
+        "isps": [["Orange Poland", "Orange Poland"], ["Play", "Play"], ["T-Mobile Poland", "T-Mobile Poland"], ["Plus", "Plus"], ["Cyfrowy Polsat", "Cyfrowy Polsat"]]
+    },
+    {
+        "code": "PT",
+        "cn": "葡萄牙",
+        "en": "Portugal",
+        "region": "欧洲",
+        "cities": [["里斯本", "Lisbon"], ["波尔图", "Porto"], ["布拉加", "Braga"], ["科英布拉", "Coimbra"], ["法鲁", "Faro"], ["阿威罗", "Aveiro"], ["塞图巴尔", "Setubal"], ["丰沙尔", "Funchal"], ["蓬塔德尔加达", "Ponta Delgada"]],
+        "isps": [["MEO", "MEO"], ["NOS", "NOS"], ["Vodafone Portugal", "Vodafone Portugal"], ["Nowo", "Nowo"]]
+    },
+    {
+        "code": "RO",
+        "cn": "罗马尼亚",
+        "en": "Romania",
+        "region": "欧洲",
+        "cities": [["布加勒斯特", "Bucharest"], ["克卢日", "CLuj"], ["蒂米什瓦拉", "Timisoara"], ["雅西", "Iasi"], ["康斯坦察", "Constanta"], ["克卢日-纳波卡", "Cluj-Napoca"], ["布拉索夫", "Brasov"], ["加拉茨", "Galati"]],
+        "isps": [["RCS RDS", "RCS RDS"], ["Orange Romania", "Orange Romania"], ["Vodafone Romania", "Vodafone Romania"], ["Telekom Romania", "Telekom Romania"]]
+    },
+    {
+        "code": "RS",
+        "cn": "塞尔维亚",
+        "en": "Serbia",
+        "region": "欧洲",
+        "cities": [["贝尔格莱德", "Belgrade"], ["诺维萨德", "Novi Sad"], ["尼什", "Nis"], ["克拉古耶瓦茨", "Kragujevac"]],
+        "isps": [["Telekom Srbija", "Telekom Srbija"], ["Vip", "Vip"], ["SBB", "SBB"], ["MTS", "MTS"]]
+    },
+    {
+        "code": "RU",
+        "cn": "俄罗斯",
+        "en": "Russia",
+        "region": "欧洲",
+        "cities": [["莫斯科", "Moscow"], ["圣彼得堡", "Saint Petersburg"], ["新西伯利亚", "Novosibirsk"], ["叶卡捷琳堡", "Yekaterinburg"], ["下诺夫哥罗德", "Nizhny Novgorod"], ["喀山", "Kazan"], ["车里雅宾斯克", "Chelyabinsk"], ["鄂木斯克", "Omsk"], ["萨马拉", "Samara"], ["罗斯托夫", "Rostov"], ["符拉迪沃斯托克", "Vladivostok"], ["伊尔库茨克", "Irkutsk"], ["克拉斯诺亚尔斯克", "Krasnoyarsk"], ["彼尔姆", "Perm"], ["沃罗涅日", "Voronezh"], ["图拉", "Tula"], ["梁赞", "Ryazan"], ["雅罗斯拉夫尔", "Yaroslavl"], ["索契", "Sochi"], ["加里宁格勒", "Kaliningrad"], ["哈巴罗夫斯克", "Khabarovsk"], ["乌法", "Ufa"], ["奔萨", "Penza"], ["托木斯克", "Tomsk"], ["秋明", "Tyumen"]],
+        "isps": [["Rostelecom", "Rostelecom"], ["MTS", "MTS"], ["MegaFon", "MegaFon"], ["Beeline", "Beeline"], ["Yandex Cloud", "Yandex Cloud"], ["Selectel", "Selectel"]]
+    },
+    {
+        "code": "SE",
+        "cn": "瑞典",
+        "en": "Sweden",
+        "region": "欧洲",
+        "cities": [["斯德哥尔摩", "Stockholm"], ["哥德堡", "Gothenburg"], ["马尔默", "Malmo"], ["乌普萨拉", "Uppsala"], ["林雪平", "Linkoping"], ["厄勒布鲁", "Orebro"], ["延雪平", "Jonkoping"], ["韦克舍", "Vaxjo"], ["吕勒奥", "Lulea"], ["于默奥", "Umea"], ["基律纳", "Kiruna"], ["哥特兰", "Gotland"]],
+        "isps": [["Telia Sweden", "Telia Sweden"], ["Tele2 Sweden", "Tele2 Sweden"], ["Telenor Sweden", "Telenor Sweden"], ["Bahnhof", "Bahnhof"]]
+    },
+    {
+        "code": "SI",
+        "cn": "斯洛文尼亚",
+        "en": "Slovenia",
+        "region": "欧洲",
+        "cities": [["卢布尔雅那", "Ljubljana"], ["马里博尔", "Maribor"], ["采列", "Celje"]],
+        "isps": [["Telekom Slovenije", "Telekom Slovenije"], ["A1 Slovenia", "A1 Slovenia"], ["Telemach", "Telemach"]]
+    },
+    {
+        "code": "SK",
+        "cn": "斯洛伐克",
+        "en": "Slovakia",
+        "region": "欧洲",
+        "cities": [["布拉迪斯拉发", "Bratislava"], ["科希策", "Kosice"], ["日利纳", "Zilina"], ["尼特拉", "Nitra"], ["班斯卡-比斯特里察", "Banska Bystrica"]],
+        "isps": [["Slovak Telekom", "Slovak Telekom"], ["Orange Slovakia", "Orange Slovakia"], ["O2 Slovakia", "O2 Slovakia"], ["4ka", "4ka"]]
+    },
+    {
+        "code": "SM",
+        "cn": "圣马力诺",
+        "en": "San Marino",
+        "region": "欧洲",
+        "cities": [["圣马力诺市", "San Marino"], ["博尔戈", "Dogana"], ["塞拉瓦莱", "Serravalle"]],
+        "isps": [["Telecom Italia San Marino", "Telecom Italia San Marino"], ["Sanmarinese", "Sanmarinese"]]
+    },
+    {
+        "code": "UA",
+        "cn": "乌克兰",
+        "en": "Ukraine",
+        "region": "欧洲",
+        "cities": [["基辅", "Kyiv"], ["哈尔科夫", "Kharkiv"], ["敖德萨", "Odessa"], ["第聂伯", "Дніпро|Dnipro"], ["利沃夫", "Lviv"], ["扎波罗热", "Zaporizhzhia"], ["文尼察", "Vinnytsia"], ["波尔塔瓦", "Poltava"], ["切尔卡瑟", "Cherkasy"], ["赫尔松", "Kherson"], ["马里乌波尔", "Mariupol"]],
+        "isps": [["Kyivstar", "Kyivstar"], ["Vodafone Ukraine", "Vodafone Ukraine"], ["Lifecell", "Lifecell"], ["Ukrtelecom", "Ukrtelecom"]]
+    },
+    {
+        "code": "VA",
+        "cn": "梵蒂冈",
+        "en": "Vatican City",
+        "region": "欧洲",
+        "cities": [["梵蒂冈城", "Vatican City"]],
+        "isps": [["Vatican Telephone Service", "Vatican Telephone Service"]]
+    },
+    {
+        "code": "XK",
+        "cn": "科索沃",
+        "en": "Kosovo",
+        "region": "欧洲",
+        "cities": [["普里什蒂纳", "Pristina"], ["普里兹伦", "Prizren"], ["米特罗维察", "Mitrovica"]],
+        "isps": [["PTK", "PTK"], ["IPKO", "IPKO"], ["Telekom Kosovo", "Telekom Kosovo"], ["Vala", "Vala"]]
+    },
+    {
+        "code": "AO",
+        "cn": "安哥拉",
+        "en": "Angola",
+        "region": "非洲",
+        "cities": [["罗安达", "Luanda"], ["万博", "Huambo"], ["洛比托", "Lobito"]],
+        "isps": [["Angola Telecom", "Angola Telecom"], ["Unitel", "Unitel"], ["Movicel", "Movicel"]]
+    },
+    {
+        "code": "BF",
+        "cn": "布基纳法索",
+        "en": "Burkina Faso",
+        "region": "非洲",
+        "cities": [["瓦加杜古", "Ouagadougou"], ["博博迪乌拉索", "Bobo Dioulasso"]],
+        "isps": [["Onatel", "Onatel"], ["Telenet", "Telenet"], ["Telmob", "Telmob"], ["Airtel Burkina", "Airtel Burkina"]]
+    },
+    {
+        "code": "BI",
+        "cn": "布隆迪",
+        "en": "Burundi",
+        "region": "非洲",
+        "cities": [["布琼布拉", "Bujumbura"], ["穆钦加", "Muyinga"], ["恩戈齐", "Ngozi"]],
+        "isps": [["ONATEL", "ONATEL"], ["Econet Burundi", "Econet Burundi"], ["Smart", "Smart"]]
+    },
+    {
+        "code": "BJ",
+        "cn": "贝宁",
+        "en": "Benin",
+        "region": "非洲",
+        "cities": [["波多诺伏", "Porto Novo"], ["科托努", "Cotonou"], ["帕拉库", "Parakou"]],
+        "isps": [["Benin Telecoms", "Benin Telecoms"], ["MTN Benin", "MTN Benin"], ["Moov", "Moov"]]
+    },
+    {
+        "code": "BW",
+        "cn": "博茨瓦纳",
+        "en": "Botswana",
+        "region": "非洲",
+        "cities": [["哈博罗内", "Gaborone"], ["弗朗西斯敦", "Francistown"], ["塞莱比皮奎", "Selebi Phikwe"]],
+        "isps": [["BTC", "BTC"], ["Mascom", "Mascom"], ["Orange Botswana", "Orange Botswana"]]
+    },
+    {
+        "code": "CD",
+        "cn": "刚果（金）",
+        "en": "Democratic Republic of the Congo",
+        "region": "非洲",
+        "cities": [["金沙萨", "Kinshasa"], ["卢本巴希", "Lubumbashi"], ["戈马", "Goma"]],
+        "isps": [["Vodacom Congo", "Vodacom Congo"], ["Airtel DRC", "Airtel DRC"], ["Orange DRC", "Orange DRC"]]
+    },
+    {
+        "code": "CF",
+        "cn": "中非",
+        "en": "Central African Republic",
+        "region": "非洲",
+        "cities": [["班吉", "Bangui"], ["贝贝拉蒂", "Berberati"]],
+        "isps": [["Socatel", "Socatel"], ["Telecel CAR", "Telecel CAR"]]
+    },
+    {
+        "code": "CG",
+        "cn": "刚果（布）",
+        "en": "Congo",
+        "region": "非洲",
+        "cities": [["布拉柴维尔", "Brazzaville"], ["黑角", "Pointe-Noire"], ["多利西", "Dolisie"]],
+        "isps": [["Congo Telecom", "Congo Telecom"], ["Airtel Congo", "Airtel Congo"], ["MTN Congo", "MTN Congo"]]
+    },
+    {
+        "code": "CI",
+        "cn": "科特迪瓦",
+        "en": "Cote dIvoire",
+        "region": "非洲",
+        "cities": [["亚穆苏克罗", "Yamoussoukro"], ["阿比让", "Abidjan"], ["布瓦凯", "Bouake"]],
+        "isps": [["Orange CI", "Orange CI"], ["MTN CI", "MTN CI"], ["Moov Africa", "Moov Africa"]]
+    },
+    {
+        "code": "CM",
+        "cn": "喀麦隆",
+        "en": "Cameroon",
+        "region": "非洲",
+        "cities": [["雅温得", "Yaounde"], ["杜阿拉", "Douala"], ["加鲁阿", "Garoua"]],
+        "isps": [["Cameroon Telecom", "Cameroon Telecom"], ["MTN Cameroon", "MTN Cameroon"], ["Orange Cameroon", "Orange Cameroon"]]
+    },
+    {
+        "code": "CV",
+        "cn": "佛得角",
+        "en": "Cape Verde",
+        "region": "非洲",
+        "cities": [["普拉亚", "Praia"], ["明德卢", "Mindelo"], ["圣菲利佩", "San Filipe"]],
+        "isps": [["Cabo Verde Telecom", "Cabo Verde Telecom"], ["Unitel T+", "Unitel T+"], ["CV Movel", "CV Movel"]]
+    },
+    {
+        "code": "DJ",
+        "cn": "吉布提",
+        "en": "Djibouti",
+        "region": "非洲",
+        "cities": [["吉布提市", "Djibouti City"], ["塔朱拉", "Tadjourah"]],
+        "isps": [["Djibouti Telecom", "Djibouti Telecom"], ["Evatis", "Evatis"]]
+    },
+    {
+        "code": "DZ",
+        "cn": "阿尔及利亚",
+        "en": "Algeria",
+        "region": "非洲",
+        "cities": [["阿尔及尔", "Algiers"], ["奥兰", "Oran"], ["君士坦丁", "Constantine"], ["安纳巴", "Annaba"], ["布利达", "Blida"]],
+        "isps": [["Algerie Telecom", "Algerie Telecom"], ["Mobilis", "Mobilis"], ["Djezzy", "Djezzy"], ["Ooredoo Algeria", "Ooredoo Algeria"]]
+    },
+    {
+        "code": "EG",
+        "cn": "埃及",
+        "en": "Egypt",
+        "region": "非洲",
+        "cities": [["开罗", "Cairo"], ["亚历山大", "Alexandria"], ["吉萨", "Giza"], ["舒卜拉海迈", "Shubra El-Kheima"], ["苏伊士", "Suez"], ["卢克索", "Luxor"], ["阿斯旺", "Aswan"], ["坦塔", "Tanta"], ["曼苏拉", "Mansoura"], ["塞得港", "Port Said"]],
+        "isps": [["Vodafone Egypt", "Vodafone Egypt"], ["Orange Egypt", "Orange Egypt"], ["Etisalat Egypt", "Etisalat Egypt"], ["WE", "WE"], ["Telecom Egypt", "Telecom Egypt"]]
+    },
+    {
+        "code": "ER",
+        "cn": "厄立特里亚",
+        "en": "Eritrea",
+        "region": "非洲",
+        "cities": [["阿斯马拉", "Asmara"], ["克伦", "Keren"], ["马萨瓦", "Massawa"]],
+        "isps": [["Eritel", "Eritel"]]
+    },
+    {
+        "code": "ET",
+        "cn": "埃塞俄比亚",
+        "en": "Ethiopia",
+        "region": "非洲",
+        "cities": [["亚的斯亚贝巴", "Addis Ababa"], ["德雷达瓦", "Dire Dawa"], ["巴赫达尔", "Bahir Dar"], ["默克莱", "Mekele"]],
+        "isps": [["Ethio Telecom", "Ethio Telecom"]]
+    },
+    {
+        "code": "GA",
+        "cn": "加蓬",
+        "en": "Gabon",
+        "region": "非洲",
+        "cities": [["利伯维尔", "Libreville"], ["让蒂尔港", "Port Gentil"], ["弗朗斯维尔", "Franceville"]],
+        "isps": [["Gabon Telecom", "Gabon Telecom"], ["Airtel Gabon", "Airtel Gabon"], ["Moov", "Moov"]]
+    },
+    {
+        "code": "GH",
+        "cn": "加纳",
+        "en": "Ghana",
+        "region": "非洲",
+        "cities": [["阿克拉", "Accra"], ["库马西", "Kumasi"], ["塔科拉迪", "Takoradi"], ["特马", "Tema"]],
+        "isps": [["Vodafone Ghana", "Vodafone Ghana"], ["MTN Ghana", "MTN Ghana"], ["AirtelTigo", "AirtelTigo"], ["Glo", "Glo"]]
+    },
+    {
+        "code": "GM",
+        "cn": "冈比亚",
+        "en": "Gambia",
+        "region": "非洲",
+        "cities": [["班珠尔", "Banjul"], ["萨拉昆达", "Serekunda"], ["布里卡马", "Brikama"]],
+        "isps": [["Gamtel", "Gamtel"], ["Africell", "Africell"], ["QCell", "QCell"]]
+    },
+    {
+        "code": "GN",
+        "cn": "几内亚",
+        "en": "Guinea",
+        "region": "非洲",
+        "cities": [["科纳克里", "Conakry"], ["恩泽雷科雷", "N'Zerekore"], ["金迪亚", "Kindia"]],
+        "isps": [["Sotelgui", "Sotelgui"], ["Orange Guinea", "Orange Guinea"], ["MTN Guinea", "MTN Guinea"]]
+    },
+    {
+        "code": "GQ",
+        "cn": "赤道几内亚",
+        "en": "Equatorial Guinea",
+        "region": "非洲",
+        "cities": [["马拉博", "Malabo"], ["巴塔", "Bata"], ["mbini", "mbini"]],
+        "isps": [["Getesa", "Getesa"], ["Orange Guinea", "Orange Guinea"]]
+    },
+    {
+        "code": "GW",
+        "cn": "几内亚比绍",
+        "en": "Guinea-Bissau",
+        "region": "非洲",
+        "cities": [["比绍", "Bissau"], ["巴法塔", "Bafata"], ["加布", "Gabu"]],
+        "isps": [["Guine Telecom", "Guine Telecom"], ["Orange Guinée-Bissau", "Orange Guinée-Bissau"]]
+    },
+    {
+        "code": "KE",
+        "cn": "肯尼亚",
+        "en": "Kenya",
+        "region": "非洲",
+        "cities": [["内罗毕", "Nairobi"], ["蒙巴萨", "Mombasa"], ["基苏木", "Kisumu"], ["纳库鲁", "Nakuru"], ["埃尔多雷特", "Eldoret"]],
+        "isps": [["Safaricom", "Safaricom"], ["Airtel Kenya", "Airtel Kenya"], ["Telkom Kenya", "Telkom Kenya"], ["Faiba", "Faiba"]]
+    },
+    {
+        "code": "KM",
+        "cn": "科摩罗",
+        "en": "Comoros",
+        "region": "非洲",
+        "cities": [["莫罗尼", "Moroni"], ["穆察穆杜", "Mutsamudu"]],
+        "isps": [["Comores Telecom", "Comores Telecom"], ["Telecom Malgache", "Telecom Malgache"], ["Huri", "Huri"]]
+    },
+    {
+        "code": "LR",
+        "cn": "利比里亚",
+        "en": "Liberia",
+        "region": "非洲",
+        "cities": [["蒙罗维亚", "Monrovia"], ["布坎南", "Buchanan"], ["甘塔", "Ganta"]],
+        "isps": [["Libtelco", "Libtelco"], ["Orange Liberia", "Orange Liberia"], ["Lonestar Cell", "Lonestar Cell"]]
+    },
+    {
+        "code": "LS",
+        "cn": "莱索托",
+        "en": "Lesotho",
+        "region": "非洲",
+        "cities": [["马塞卢", "Maseru"], ["塔巴采卡", "Thaba-Tseka"], ["马费滕", "Mafeteng"]],
+        "isps": [["Econet Lesotho", "Econet Lesotho"], ["VOX", "VOX"], ["Telecom Lesotho", "Telecom Lesotho"]]
+    },
+    {
+        "code": "LY",
+        "cn": "利比亚",
+        "en": "Libya",
+        "region": "非洲",
+        "cities": [["的黎波里", "Tripoli"], ["班加西", "Benghazi"], ["米苏拉塔", "Misrata"]],
+        "isps": [["Libyana", "Libyana"], ["Almadar", "Almadar"], ["Libya Phone", "Libya Phone"]]
+    },
+    {
+        "code": "MA",
+        "cn": "摩洛哥",
+        "en": "Morocco",
+        "region": "非洲",
+        "cities": [["拉巴特", "Rabat"], ["卡萨布兰卡", "Casablanca"], ["非斯", "Fez"], ["马拉喀什", "Marrakech"], ["丹吉尔", "Tangier"], ["阿加迪尔", "Agadir"], ["梅克内斯", "Meknes"]],
+        "isps": [["Maroc Telecom", "Maroc Telecom"], ["Orange Morocco", "Orange Morocco"], ["Inwi", "Inwi"]]
+    },
+    {
+        "code": "MG",
+        "cn": "马达加斯加",
+        "en": "Madagascar",
+        "region": "非洲",
+        "cities": [["塔那那利佛", "Antananarivo"], ["图阿马西纳", "Toamasina"], ["马哈赞加", "Mahajanga"]],
+        "isps": [["Telma", "Telma"], ["Madagascar Telecom", "Madagascar Telecom"], ["Orange Madagascar", "Orange Madagascar"], ["Airtel", "Airtel"]]
+    },
+    {
+        "code": "ML",
+        "cn": "马里",
+        "en": "Mali",
+        "region": "非洲",
+        "cities": [["巴马科", "Bamako"], ["塞古", "Segou"], ["锡卡索", "Sikasso"]],
+        "isps": [["Malitel", "Malitel"], ["Orange Mali", "Orange Mali"]]
+    },
+    {
+        "code": "MR",
+        "cn": "毛里塔尼亚",
+        "en": "Mauritania",
+        "region": "非洲",
+        "cities": [["努瓦克肖特", "Nouakchott"], ["努瓦迪布", "Nouadhibou"], ["罗索", "Rosso"]],
+        "isps": [["Mauritel", "Mauritel"], ["Chinguitel", "Chinguitel"], ["Mattel", "Mattel"]]
+    },
+    {
+        "code": "MU",
+        "cn": "毛里求斯",
+        "en": "Mauritius",
+        "region": "非洲",
+        "cities": [["路易港", "Port Louis"], ["博巴森", "Beau Bassin"], ["瓦科阿", "Vacoas"]],
+        "isps": [["Mauritius Telecom", "Mauritius Telecom"], ["Emtel", "Emtel"], ["MTML", "MTML"]]
+    },
+    {
+        "code": "MW",
+        "cn": "马拉维",
+        "en": "Malawi",
+        "region": "非洲",
+        "cities": [["利隆圭", "Lilongwe"], ["布兰太尔", "Blantyre"], ["姆祖祖", "Mzuzu"]],
+        "isps": [["Malawi Telecom", "Malawi Telecom"], ["Airtel Malawi", "Airtel Malawi"], ["TNM", "TNM"]]
+    },
+    {
+        "code": "MZ",
+        "cn": "莫桑比克",
+        "en": "Mozambique",
+        "region": "非洲",
+        "cities": [["马普托", "Maputo"], ["贝拉", "Beira"], ["楠普拉", "Nampula"]],
+        "isps": [["TDM", "TDM"], ["Vodacom Mozambique", "Vodacom Mozambique"], ["Movitel", "Movitel"]]
+    },
+    {
+        "code": "NA",
+        "cn": "纳米比亚",
+        "en": "Namibia",
+        "region": "非洲",
+        "cities": [["温得和克", "Windhoek"], ["鲸湾", "Walvis Bay"], ["斯瓦科普蒙德", "Swakopmund"]],
+        "isps": [["Telecom Namibia", "Telecom Namibia"], ["MTC", "MTC"], ["Paratus", "Paratus"]]
+    },
+    {
+        "code": "NE",
+        "cn": "尼日尔",
+        "en": "Niger",
+        "region": "非洲",
+        "cities": [["尼亚美", "Niamey"], ["津德尔", "Zinder"], ["马拉迪", "Maradi"]],
+        "isps": [["Niger Telecom", "Niger Telecom"], ["Airtel Niger", "Airtel Niger"], ["Orange Niger", "Orange Niger"]]
+    },
+    {
+        "code": "NG",
+        "cn": "尼日利亚",
+        "en": "Nigeria",
+        "region": "非洲",
+        "cities": [["阿布贾", "Abuja"], ["拉各斯", "Lagos"], ["卡诺", "Kano"], ["伊巴丹", "Ibadan"], ["埃努古", "Enugu"], ["哈科特港", "Port Harcourt"], ["贝宁城", "Benin City"], ["卡拉巴尔", "Calabar"]],
+        "isps": [["MTN Nigeria", "MTN Nigeria"], ["Airtel Nigeria", "Airtel Nigeria"], ["Globacom", "Globacom"], ["9mobile", "9mobile"]]
+    },
+    {
+        "code": "RW",
+        "cn": "卢旺达",
+        "en": "Rwanda",
+        "region": "非洲",
+        "cities": [["基加利", "Kigali"], ["布塔雷", "Butare"], ["鲁亨盖里", "Ruhengeri"], ["吉塞尼", "Gisenyi"]],
+        "isps": [["Rwandatel", "Rwandatel"], ["MTN Rwanda", "MTN Rwanda"], ["Airtel Rwanda", "Airtel Rwanda"]]
+    },
+    {
+        "code": "SC",
+        "cn": "塞舌尔",
+        "en": "Seychelles",
+        "region": "非洲",
+        "cities": [["维多利亚", "Victoria"], ["马埃", "Mahe"], ["普拉兰", "Praslin"]],
+        "isps": [["Cable & Wireless", "Cable & Wireless"], ["Seychelles Telecom", "Seychelles Telecom"], ["Airtel Seychelles", "Airtel Seychelles"]]
+    },
+    {
+        "code": "SD",
+        "cn": "苏丹",
+        "en": "Sudan",
+        "region": "非洲",
+        "cities": [["喀土穆", "Khartoum"], ["恩图曼", "Omdurman"], ["苏丹港", "Port Sudan"]],
+        "isps": [["Sudatel", "Sudatel"], ["Zain Sudan", "Zain Sudan"], ["MTN Sudan", "MTN Sudan"]]
+    },
+    {
+        "code": "SL",
+        "cn": "塞拉利昂",
+        "en": "Sierra Leone",
+        "region": "非洲",
+        "cities": [["弗里敦", "Freetown"], ["博城", "Bo"], ["凯内马", "Kenema"]],
+        "isps": [["Sierra Leone Telecom", "Sierra Leone Telecom"], ["Airtel SL", "Airtel SL"], ["Orange SL", "Orange SL"]]
+    },
+    {
+        "code": "SN",
+        "cn": "塞内加尔",
+        "en": "Senegal",
+        "region": "非洲",
+        "cities": [["达喀尔", "Dakar"], ["捷斯", "Thies"], ["圣路易", "Saint-Louis"]],
+        "isps": [["Sonatel", "Sonatel"], ["Orange Senegal", "Orange Senegal"], ["Expresso", "Expresso"]]
+    },
+    {
+        "code": "SO",
+        "cn": "索马里",
+        "en": "Somalia",
+        "region": "非洲",
+        "cities": [["摩加迪沙", "Mogadishu"], ["哈尔格萨", "Hargeisa"], ["基斯马尤", "Kismayo"]],
+        "isps": [["Hormuud", "Hormuud"], ["Telecom Somalia", "Telecom Somalia"], ["Somtel", "Somtel"]]
+    },
+    {
+        "code": "SS",
+        "cn": "南苏丹",
+        "en": "South Sudan",
+        "region": "非洲",
+        "cities": [["朱巴", "Juba"], ["瓦乌", "Wau"], ["马拉卡尔", "Malakal"]],
+        "isps": [["MTN South Sudan", "MTN South Sudan"], ["Vivacell", "Vivacell"], ["Globacom", "Globacom"]]
+    },
+    {
+        "code": "ST",
+        "cn": "圣多美和普林西比",
+        "en": "Sao Tome and Principe",
+        "region": "非洲",
+        "cities": [["圣多美", "Sao Tome"], ["普林西比", "Principe"]],
+        "isps": [["CST", "CST"], ["Unitel STP", "Unitel STP"]]
+    },
+    {
+        "code": "SZ",
+        "cn": "斯威士兰",
+        "en": "Eswatini",
+        "region": "非洲",
+        "cities": [["姆巴巴内", "Mbabane"], ["曼齐尼", "Manzini"], ["洛班巴", "Lobamba"]],
+        "isps": [["Eswatini Telecom", "Eswatini Telecom"], ["MTN Eswatini", "MTN Eswatini"]]
+    },
+    {
+        "code": "TD",
+        "cn": "乍得",
+        "en": "Chad",
+        "region": "非洲",
+        "cities": [["恩贾梅纳", "N'Djamena"], ["蒙杜", "Moundou"], ["萨尔", "Sarh"]],
+        "isps": [["Sotel Tchad", "Sotel Tchad"], ["Airtel Chad", "Airtel Chad"], ["Tigo", "Tigo"]]
+    },
+    {
+        "code": "TG",
+        "cn": "多哥",
+        "en": "Togo",
+        "region": "非洲",
+        "cities": [["洛美", "Lome"], ["索科德", "Sokode"], ["卡拉", "Kara"]],
+        "isps": [["Togo Telecom", "Togo Telecom"], ["Moov Togo", "Moov Togo"], ["Telecel Togo", "Telecel Togo"]]
+    },
+    {
+        "code": "TN",
+        "cn": "突尼斯",
+        "en": "Tunisia",
+        "region": "非洲",
+        "cities": [["突尼斯市", "Tunis"], ["斯法克斯", "Sfax"], ["苏塞", "Sousse"], ["比塞大", "Bizerte"]],
+        "isps": [["Tunisie Telecom", "Tunisie Telecom"], ["Orange Tunisia", "Orange Tunisia"], ["Ooredoo Tunisia", "Ooredoo Tunisia"]]
+    },
+    {
+        "code": "TZ",
+        "cn": "坦桑尼亚",
+        "en": "Tanzania",
+        "region": "非洲",
+        "cities": [["多多马", "Dodoma"], ["达累斯萨拉姆", "Dar es Salaam"], ["姆万扎", "Mwanza"], ["阿鲁沙", "Arusha"]],
+        "isps": [["TTC", "TTC"], ["Vodacom Tanzania", "Vodacom Tanzania"], ["Airtel Tanzania", "Airtel Tanzania"], ["Tigo", "Tigo"]]
+    },
+    {
+        "code": "UG",
+        "cn": "乌干达",
+        "en": "Uganda",
+        "region": "非洲",
+        "cities": [["坎帕拉", "Kampala"], ["恩德培", "Entebbe"], ["金贾", "Jinja"]],
+        "isps": [["Uganda Telecom", "Uganda Telecom"], ["MTN Uganda", "MTN Uganda"], ["Airtel Uganda", "Airtel Uganda"]]
+    },
+    {
+        "code": "ZA",
+        "cn": "南非",
+        "en": "South Africa",
+        "region": "非洲",
+        "cities": [["约翰内斯堡", "Johannesburg"], ["开普敦", "Cape Town"], ["德班", "Durban"], ["比勒陀利亚", "Pretoria"], ["伊丽莎白港", "Port Elizabeth"], ["布隆方丹", "Bloemfontein"], ["东伦敦", "East London"], ["彼得马里茨堡", "Pietermaritzburg"], ["波洛瓜内", "Polokwane"]],
+        "isps": [["Vodacom", "Vodacom"], ["MTN South Africa", "MTN South Africa"], ["Cell C", "Cell C"], ["Telkom SA", "Telkom SA"], ["Rain", "Rain"]]
+    },
+    {
+        "code": "ZM",
+        "cn": "赞比亚",
+        "en": "Zambia",
+        "region": "非洲",
+        "cities": [["卢萨卡", "Lusaka"], ["恩多拉", "Ndola"], ["基特韦", "Kitwe"]],
+        "isps": [["Zamtel", "Zamtel"], ["Airtel Zambia", "Airtel Zambia"], ["MTN Zambia", "MTN Zambia"]]
+    },
+    {
+        "code": "ZW",
+        "cn": "津巴布韦",
+        "en": "Zimbabwe",
+        "region": "非洲",
+        "cities": [["哈拉雷", "Harare"], ["布拉瓦约", "Bulawayo"], ["奇诺伊", "Chinhoyi"], ["穆塔雷", "Mutare"]],
+        "isps": [["TelOne", "TelOne"], ["NetOne", "NetOne"], ["Econet Wireless", "Econet Wireless"]]
+    },
+    {
+        "code": "AG",
+        "cn": "安提瓜和巴布达",
+        "en": "Antigua and Barbuda",
+        "region": "北美洲",
+        "cities": [["圣约翰", "St John's"], ["圣约翰斯", "St Johns"], ["All Saints", "All Saints"]],
+        "isps": [["APUA", "APUA"], ["Digicel", "Digicel"], ["Flow", "Flow"]]
+    },
+    {
+        "code": "BB",
+        "cn": "巴巴多斯",
+        "en": "Barbados",
+        "region": "北美洲",
+        "cities": [["布里奇敦", "Bridgetown"], ["斯佩茨敦", "Speightstown"]],
+        "isps": [["Digicel", "Digicel"], ["FLOW", "FLOW"], ["Cable & Wireless", "Cable & Wireless"]]
+    },
+    {
+        "code": "BS",
+        "cn": "巴哈马",
+        "en": "Bahamas",
+        "region": "北美洲",
+        "cities": [["拿骚", "Nassau"], ["自由港", "Freeport"], ["大巴哈马", "Grand Bahama"]],
+        "isps": [["BTC", "BTC"], ["Digicel", "Digicel"], ["ALIV", "ALIV"]]
+    },
+    {
+        "code": "BZ",
+        "cn": "伯利兹",
+        "en": "Belize",
+        "region": "北美洲",
+        "cities": [["贝尔莫潘", "Belmopan"], ["伯利兹城", "Belize City"], ["圣伊格纳西奥", "San Ignacio"]],
+        "isps": [["BTL", "BTL"], ["Digicel", "Digicel"], ["Smart", "Smart"]]
+    },
+    {
+        "code": "CA",
+        "cn": "加拿大",
+        "en": "Canada",
+        "region": "北美洲",
+        "cities": [["多伦多", "Toronto"], ["蒙特利尔", "Montreal"], ["温哥华", "Vancouver"], ["卡尔加里", "Calgary"], ["埃德蒙顿", "Edmonton"], ["渥太华", "Ottawa"], ["魁北克", "Quebec"], ["温尼伯", "Winnipeg"], ["哈密尔顿", "Hamilton"], ["基奇纳", "Kitchener"], ["魁北克城", "Quebec City"], ["伦敦", "London(CA-ON)"], ["温莎", "Windsor"], ["基洛纳", "Kelowna"], ["里贾纳", "Regina"], ["萨斯卡通", "Saskatoon"], ["圣约翰斯", "St. John's"], ["哈利法克斯", "Halifax"], ["弗雷德里克顿", "Fredericton"], ["蒙克顿", "Moncton"], ["加蒂诺", "Gatineau"], ["萨德伯里", "Sudbury"], ["雷湾", "Thunder Bay"], ["维多利亚", "Victoria"]],
+        "isps": [["Bell", "Bell"], ["Rogers", "Rogers"], ["Telus", "Telus"], ["Shaw", "Shaw"], ["Videotron", "Videotron"], ["Cogeco", "Cogeco"]]
+    },
+    {
+        "code": "CR",
+        "cn": "哥斯达黎加",
+        "en": "Costa Rica",
+        "region": "北美洲",
+        "cities": [["圣何塞", "San Jose"], ["阿拉胡埃拉", "Alajuela"], ["卡塔戈", "Cartago"], ["埃雷迪亚", "Heredia"]],
+        "isps": [["ICE", "ICE"], ["Kolbi", "Kolbi"], ["Claro", "Claro"], ["Movistar", "Movistar"]]
+    },
+    {
+        "code": "CU",
+        "cn": "古巴",
+        "en": "Cuba",
+        "region": "北美洲",
+        "cities": [["哈瓦那", "Havana"], ["圣地亚哥", "Santiago de Cuba"], ["卡马圭", "Camaguey"], ["圣克拉拉", "Santa Clara"]],
+        "isps": [["Etecsa", "Etecsa"]]
+    },
+    {
+        "code": "DM",
+        "cn": "多米尼克",
+        "en": "Dominica",
+        "region": "北美洲",
+        "cities": [["罗索", "Roseau"], ["朴茨茅斯", "Portsmouth"]],
+        "isps": [["Digicel", "Digicel"], ["FLOW", "FLOW"], ["Cable & Wireless", "Cable & Wireless"]]
+    },
+    {
+        "code": "DO",
+        "cn": "多米尼加",
+        "en": "Dominican Republic",
+        "region": "北美洲",
+        "cities": [["圣多明各", "Santo Domingo"], ["圣地亚哥", "Santiago"], ["拉罗马纳", "La Romana"], ["圣佩德罗-德马科里斯", "San Pedro de Macoris"], ["圣地亚哥-德洛斯卡瓦列罗", "Santiago de los Caballeros"]],
+        "isps": [["Claro", "Claro"], ["Digicel", "Digicel"], ["Altice", "Altice"], ["Viva", "Viva"]]
+    },
+    {
+        "code": "GD",
+        "cn": "格林纳达",
+        "en": "Grenada",
+        "region": "北美洲",
+        "cities": [["圣乔治", "St George's"], ["古亚沃", "Gouyave"], ["格林维尔", "Grenville"]],
+        "isps": [["Digicel", "Digicel"], ["FLOW", "FLOW"], ["Cable & Wireless", "Cable & Wireless"]]
+    },
+    {
+        "code": "GT",
+        "cn": "危地马拉",
+        "en": "Guatemala",
+        "region": "北美洲",
+        "cities": [["危地马拉城", "Guatemala City"], ["克萨尔特南戈", "Quetzaltenango"], ["埃斯昆特拉", "Escuintla"], ["安提瓜", "Antigua"]],
+        "isps": [["Tigo", "Tigo"], ["Claro", "Claro"], ["Movistar", "Movistar"], ["Comcel", "Comcel"]]
+    },
+    {
+        "code": "HN",
+        "cn": "洪都拉斯",
+        "en": "Honduras",
+        "region": "北美洲",
+        "cities": [["特古西加尔巴", "Tegucigalpa"], ["圣佩德罗苏拉", "San Pedro Sula"], ["拉塞瓦", "La Ceiba"]],
+        "isps": [["Tigo", "Tigo"], ["Hondutel", "Hondutel"], ["Claro", "Claro"]]
+    },
+    {
+        "code": "HT",
+        "cn": "海地",
+        "en": "Haiti",
+        "region": "北美洲",
+        "cities": [["太子港", "Port-au-Prince"], ["海地角", "Cap-Haitien"], ["莱凯", "Les Cayes"]],
+        "isps": [["Digicel Haiti", "Digicel Haiti"], ["Natcom", "Natcom"]]
+    },
+    {
+        "code": "JM",
+        "cn": "牙买加",
+        "en": "Jamaica",
+        "region": "北美洲",
+        "cities": [["金斯敦", "Kingston"], ["西班牙镇", "Spanish Town"], ["蒙特歌湾", "Montego Bay"]],
+        "isps": [["Digicel", "Digicel"], ["FLOW", "FLOW"], ["Cable & Wireless", "Cable & Wireless"]]
+    },
+    {
+        "code": "KN",
+        "cn": "圣基茨和尼维斯",
+        "en": "Saint Kitts and Nevis",
+        "region": "北美洲",
+        "cities": [["巴斯特尔", "Basseterre"], ["查尔斯敦", "Charlestown"]],
+        "isps": [["Digicel", "Digicel"], ["FLOW", "FLOW"], ["Cable & Wireless", "Cable & Wireless"]]
+    },
+    {
+        "code": "LC",
+        "cn": "圣卢西亚",
+        "en": "Saint Lucia",
+        "region": "北美洲",
+        "cities": [["卡斯特里", "Castries"], ["苏弗里耶尔", "Soufriere"]],
+        "isps": [["Digicel", "Digicel"], ["FLOW", "FLOW"], ["Cable & Wireless", "Cable & Wireless"]]
+    },
+    {
+        "code": "MX",
+        "cn": "墨西哥",
+        "en": "Mexico",
+        "region": "北美洲",
+        "cities": [["墨西哥城", "Mexico City"], ["瓜达拉哈拉", "Guadalajara"], ["蒙特雷", "Monterrey"], ["普埃布拉", "Puebla"], ["蒂华纳", "Tijuana"], ["莱昂", "Leon"], ["华雷斯", "Juarez"], ["克雷塔罗", "Queretaro"], ["梅里达", "Merida"], ["坎昆", "Cancun"], ["库利亚坎", "Culiacan"], ["托卢卡", "Toluca"], ["莫雷利亚", "Morelia"], ["阿瓜斯卡连特斯", "Aguascalientes"], ["奇瓦瓦", "Chihuahua"], ["下加利福尼亚", "Baja California"], ["埃莫西约", "Hermosillo"]],
+        "isps": [["Telmex", "Telmex"], ["Telcel", "Telcel"], ["AT&T Mexico", "AT&T Mexico"], ["Movistar", "Movistar"], ["IZZI", "IZZI"]]
+    },
+    {
+        "code": "NI",
+        "cn": "尼加拉瓜",
+        "en": "Nicaragua",
+        "region": "北美洲",
+        "cities": [["马那瓜", "Managua"], ["莱昂", "Leon"], ["奇南德加", "Chinandega"]],
+        "isps": [["Claro", "Claro"], ["Nicaragua", "Nicaragua"], ["Telefonica", "Telefonica"], ["Movistar", "Movistar"]]
+    },
+    {
+        "code": "PA",
+        "cn": "巴拿马",
+        "en": "Panama",
+        "region": "北美洲",
+        "cities": [["巴拿马城", "Panama City"], ["科隆", "Colon"], ["戴维", "Davi"], ["大卫", "David"]],
+        "isps": [["Cable & Wireless", "Cable & Wireless"], ["Cable Onda", "Cable Onda"], ["Movistar", "Movistar"], ["Claro", "Claro"]]
+    },
+    {
+        "code": "SV",
+        "cn": "萨尔瓦多",
+        "en": "El Salvador",
+        "region": "北美洲",
+        "cities": [["圣萨尔瓦多", "San Salvador"], ["圣安娜", "Santa Ana"], ["圣米格尔", "San Miguel"]],
+        "isps": [["Tigo", "Tigo"], ["Claro", "Claro"], ["Movistar", "Movistar"]]
+    },
+    {
+        "code": "TT",
+        "cn": "特立尼达和多巴哥",
+        "en": "Trinidad and Tobago",
+        "region": "北美洲",
+        "cities": [["西班牙港", "Port of Spain"], ["圣费尔南多", "San Fernando"], ["查瓜纳斯", "Chaguanas"]],
+        "isps": [["TSTT", "TSTT"], ["Digicel", "Digicel"], ["Flow", "Flow"]]
+    },
+    {
+        "code": "US",
+        "cn": "美国",
+        "en": "United States",
+        "region": "北美洲",
+        "cities": [["纽约", "New York"], ["洛杉矶", "Los Angeles"], ["芝加哥", "Chicago"], ["休斯顿", "Houston"], ["凤凰城", "Phoenix"], ["费城", "Philadelphia"], ["圣安东尼奥", "San Antonio"], ["圣迭戈", "San Diego"], ["达拉斯", "Dallas"], ["圣何塞", "San Jose"], ["奥斯汀", "Austin"], ["杰克逊维尔", "Jacksonville"], ["旧金山", "San Francisco"], ["哥伦布", "Columbus"], ["夏洛特", "Charlotte"], ["印第安纳波利斯", "Indianapolis"], ["西雅图", "Seattle"], ["丹佛", "Denver"], ["波士顿", "Boston"], ["底特律", "Detroit"], ["华盛顿", "Washington"], ["孟菲斯", "Memphis"], ["纳什维尔", "Nashville"], ["波特兰", "Portland"], ["俄克拉荷马", "Oklahoma"], ["拉斯维加斯", "Las Vegas"], ["迈阿密", "Miami"], ["明尼阿波利斯", "Minneapolis"], ["克利夫兰", "Cleveland"], ["弗吉尼亚", "Virginia"], ["亚特兰大", "Atlanta"], ["堪萨斯", "Kansas"], ["盐湖城", "Salt Lake"], ["奥兰多", "Orlando"], ["坦帕", "Tampa"], ["匹兹堡", "Pittsburgh"], ["辛辛那提", "Cincinnati"], ["圣路易斯", "St. Louis"], ["罗利", "Raleigh"], ["新奥尔良", "New Orleans"], ["巴尔的摩", "Baltimore"], ["檀香山", "Honolulu"], ["奥马哈", "Omaha"], ["阿拉斯加", "Alaska"], ["安克雷奇", "Anchorage"], ["塔尔萨", "Tulsa"], ["图森", "Tucson"], ["弗雷斯诺", "Fresno"], ["萨克拉门托", "Sacramento"], ["堪萨斯城", "Kansas City"], ["路易斯维尔", "Louisville"], ["密尔沃基", "Milwaukee"], ["布法罗", "Buffalo"], ["阿尔伯克基", "Albuquerque"], ["埃尔帕索", "El Paso"], ["得梅因", "Des Moines"], ["普罗维登斯", "Providence"], ["里士满", "Richmond"], ["哈特福德", "Hartford"], ["斯波坎", "Spokane"], ["博伊西", "Boise"], ["麦迪逊", "Madison"], ["圣彼得斯堡", "St. Petersburg"], ["杰克逊", "Jackson"], ["小石城", "Little Rock"], ["塔科马", "Tacoma"], ["大急流城", "Grand Rapids"], ["诺福克", "Norfolk"], ["查尔斯顿", "Charleston"], ["格林维尔", "Greenville"], ["北弗吉尼亚", "North Virginia"], ["阿什本", "Ashburn"], ["达勒姆", "Durham"], ["麦卡伦", "McAllen"], ["贝克斯菲尔德", "Bakersfield"], ["美西", "US West"], ["美东", "US East"]],
+        "isps": [["Verizon", "Verizon"], ["AT&T", "AT&T"], ["T-Mobile", "T-Mobile"], ["Sprint", "Sprint"], ["Comcast", "Comcast"], ["Spectrum", "Spectrum"], ["Cox", "Cox"], ["Frontier", "Frontier"], ["CenturyLink", "CenturyLink"], ["Charter", "Charter"], ["Mediacom", "Mediacom"], ["Cogent", "Cogent"]]
+    },
+    {
+        "code": "VC",
+        "cn": "圣文森特和格林纳丁斯",
+        "en": "Saint Vincent and the Grenadines",
+        "region": "北美洲",
+        "cities": [["金斯敦", "Kingstown"], ["乔治敦", "Georgetown"]],
+        "isps": [["Digicel", "Digicel"], ["FLOW", "FLOW"], ["Cable & Wireless", "Cable & Wireless"]]
+    },
+    {
+        "code": "AR",
+        "cn": "阿根廷",
+        "en": "Argentina",
+        "region": "南美洲",
+        "cities": [["布宜诺斯艾利斯", "Buenos Aires"], ["科尔多瓦", "Cordoba"], ["罗萨里奥", "Rosario"], ["门多萨", "Mendoza"], ["图库曼", "Tucuman"], ["拉普拉塔", "La Plata"], ["圣米格尔-德图库曼", "San Miguel de Tucuman"], ["马德普拉塔", "Mar del Plata"], ["萨尔塔", "Salta"]],
+        "isps": [["Telecom Argentina", "Telecom Argentina"], ["Movistar", "Movistar"], ["Claro", "Claro"], ["Personal", "Personal"]]
+    },
+    {
+        "code": "BO",
+        "cn": "玻利维亚",
+        "en": "Bolivia",
+        "region": "南美洲",
+        "cities": [["苏克雷", "Sucre"], ["拉巴斯", "La Paz"], ["圣克鲁斯", "Santa Cruz"], ["科恰班巴", "Cochabamba"]],
+        "isps": [["Entel", "Entel"], ["Tigo", "Tigo"], ["Viva", "Viva"], ["Nuevatel", "Nuevatel"]]
+    },
+    {
+        "code": "BR",
+        "cn": "巴西",
+        "en": "Brazil",
+        "region": "南美洲",
+        "cities": [["圣保罗", "Sao Paulo"], ["里约热内卢", "Rio de Janeiro"], ["巴西利亚", "Brasilia"], ["萨尔瓦多", "Salvador"], ["福塔莱萨", "Fortaleza"], ["贝洛奥里藏特", "Belo Horizonte"], ["马瑙斯", "Manaus"], ["库里蒂巴", "Curitiba"], ["累西腓", "Recife"], ["阿雷格里港", "Porto Alegre"], ["库亚巴", "Cuiaba"], ["戈亚尼亚", "Goiania"], ["纳塔尔", "Natal"], ["若昂佩索阿", "Joao Pessoa"], ["圣路易斯", "Sao Luis"], ["坎皮纳斯", "Campinas"], ["瓜鲁柳斯", "Guarulhos"], ["弗洛里亚诺波利斯", "Florianopolis"], ["大坎普", "Campo Grande"], ["特雷西纳", "Teresina"], ["阿拉卡茹", "Aracaju"], ["维多利亚", "Vitoria"]],
+        "isps": [["Vivo", "Vivo"], ["Claro", "Claro"], ["TIM", "TIM"], ["Oi", "Oi"], ["Algar", "Algar"], ["Embratel", "Embratel"]]
+    },
+    {
+        "code": "CL",
+        "cn": "智利",
+        "en": "Chile",
+        "region": "南美洲",
+        "cities": [["圣地亚哥", "Santiago"], ["瓦尔帕莱索", "Valparaiso"], ["康塞普西翁", "Concepcion"], ["拉塞雷纳", "La Serena"], ["安托法加斯塔", "Antofagasta"], ["比尼亚德尔马", "Vina del Mar"], ["特木科", "Temuco"], ["伊基克", "Iquique"]],
+        "isps": [["Movistar", "Movistar"], ["Entel", "Entel"], ["Claro", "Claro"], ["WOM", "WOM"]]
+    },
+    {
+        "code": "CO",
+        "cn": "哥伦比亚",
+        "en": "Colombia",
+        "region": "南美洲",
+        "cities": [["波哥大", "Bogota"], ["麦德林", "Medellin"], ["卡利", "Cali"], ["巴兰基亚", "Barranquilla"], ["卡塔赫纳", "Cartagena"], ["库库塔", "Cucuta"], ["伊瓦格", "Ibague"]],
+        "isps": [["Claro", "Claro"], ["Movistar", "Movistar"], ["Tigo", "Tigo"], ["ETB", "ETB"], ["Une", "Une"]]
+    },
+    {
+        "code": "EC",
+        "cn": "厄瓜多尔",
+        "en": "Ecuador",
+        "region": "南美洲",
+        "cities": [["基多", "Quito"], ["瓜亚基尔", "Guayaquil"], ["昆卡", "Cuenca"], ["安巴托", "Ambato"], ["马查拉", "Machala"]],
+        "isps": [["CNT", "CNT"], ["Claro", "Claro"], ["Movistar", "Movistar"], ["Tuenti", "Tuenti"]]
+    },
+    {
+        "code": "GY",
+        "cn": "圭亚那",
+        "en": "Guyana",
+        "region": "南美洲",
+        "cities": [["乔治敦", "Georgetown"], ["林登", "Linden"], ["新阿姆斯特丹", "New Amsterdam"]],
+        "isps": [["GTT", "GTT"], ["Digicel", "Digicel"], ["E-Networks", "E-Networks"]]
+    },
+    {
+        "code": "PE",
+        "cn": "秘鲁",
+        "en": "Peru",
+        "region": "南美洲",
+        "cities": [["利马", "Lima"], ["阿雷基帕", "Arequipa"], ["库斯科", "Cusco"], ["特鲁希略", "Trujillo"], ["奇克拉约", "Chiclayo"], ["皮乌拉", "Piura"]],
+        "isps": [["Claro", "Claro"], ["Movistar", "Movistar"], ["Entel", "Entel"], ["Bitel", "Bitel"]]
+    },
+    {
+        "code": "PY",
+        "cn": "巴拉圭",
+        "en": "Paraguay",
+        "region": "南美洲",
+        "cities": [["亚松森", "Asuncion"], ["东方市", "Ciudad del Este"], ["恩卡纳西翁", "Encarnacion"]],
+        "isps": [["Copaco", "Copaco"], ["Tigo", "Tigo"], ["Claro", "Claro"], ["Personal", "Personal"]]
+    },
+    {
+        "code": "SR",
+        "cn": "苏里南",
+        "en": "Suriname",
+        "region": "南美洲",
+        "cities": [["帕拉马里博", "Paramaribo"], ["新尼克里", "Nieuw Nickerie"]],
+        "isps": [["Telesur", "Telesur"], ["Digicel", "Digicel"], ["Uniqa", "Uniqa"]]
+    },
+    {
+        "code": "UY",
+        "cn": "乌拉圭",
+        "en": "Uruguay",
+        "region": "南美洲",
+        "cities": [["蒙得维的亚", "Montevideo"], ["萨尔托", "Salto"], ["派桑杜", "Paysandu"]],
+        "isps": [["Antel", "Antel"], ["Movistar", "Movistar"], ["Claro", "Claro"]]
+    },
+    {
+        "code": "VE",
+        "cn": "委内瑞拉",
+        "en": "Venezuela",
+        "region": "南美洲",
+        "cities": [["加拉加斯", "Caracas"], ["马拉开波", "Maracaibo"], ["瓦伦西亚", "Valencia"], ["巴伦西亚", "Barquisimeto"], ["马拉凯", "Maracay"]],
+        "isps": [["CANTV", "CANTV"], ["Movistar", "Movistar"], ["Digitel", "Digitel"], ["Movilnet", "Movilnet"]]
+    },
+    {
+        "code": "AU",
+        "cn": "澳大利亚",
+        "en": "Australia",
+        "region": "大洋洲",
+        "cities": [["悉尼", "Sydney"], ["墨尔本", "Melbourne"], ["布里斯班", "Brisbane"], ["珀斯", "Perth"], ["阿德莱德", "Adelaide"], ["堪培拉", "Canberra"], ["黄金海岸", "Gold Coast"], ["纽卡斯尔", "Newcastle"], ["伍伦贡", "Wollongong"], ["霍巴特", "Hobart"], ["达尔文", "Darwin"], ["阳光海岸", "Sunshine Coast"], ["吉朗", "Geelong"], ["汤斯维尔", "Townsville"], ["凯恩斯", "Cairns"], ["巴拉腊特", "Ballarat"], ["本迪戈", "Bendigo"]],
+        "isps": [["Telstra", "Telstra"], ["Optus", "Optus"], ["TPG", "TPG"], ["Vodafone AU", "Vodafone AU"], ["iiNet", "iiNet"], ["Aussie Broadband", "Aussie Broadband"]]
+    },
+    {
+        "code": "FJ",
+        "cn": "斐济",
+        "en": "Fiji",
+        "region": "大洋洲",
+        "cities": [["苏瓦", "Suva"], ["劳托卡", "Lautoka"], ["楠迪", "Nadi"]],
+        "isps": [["Fiji International Telecommunications", "Fiji International Telecommunications"], ["Digicel", "Digicel"], ["Vodafone Fiji", "Vodafone Fiji"]]
+    },
+    {
+        "code": "FM",
+        "cn": "密克罗尼西亚",
+        "en": "Micronesia",
+        "region": "大洋洲",
+        "cities": [["帕利基尔", "Palikir"], ["科洛尼亚", "Kolonia"]],
+        "isps": [["FSM Telecommunications", "FSM Telecommunications"]]
+    },
+    {
+        "code": "KI",
+        "cn": "基里巴斯",
+        "en": "Kiribati",
+        "region": "大洋洲",
+        "cities": [["南塔拉瓦", "South Tarawa"], ["拜里基", "Bairiki"]],
+        "isps": [["TSKL", "TSKL"], ["Betio", "Betio"]]
+    },
+    {
+        "code": "MH",
+        "cn": "马绍尔群岛",
+        "en": "Marshall Islands",
+        "region": "大洋洲",
+        "cities": [["马朱罗", "Majuro"], ["埃贝耶", "Ebeye"]],
+        "isps": [["NTA", "NTA"], ["Digicel", "Digicel"]]
+    },
+    {
+        "code": "NR",
+        "cn": "瑙鲁",
+        "en": "Nauru",
+        "region": "大洋洲",
+        "cities": [["亚伦", "Aiwo"], ["梅嫩", "Meneng"]],
+        "isps": [["Nauru Telecommunications", "Nauru Telecommunications"]]
+    },
+    {
+        "code": "NZ",
+        "cn": "新西兰",
+        "en": "New Zealand",
+        "region": "大洋洲",
+        "cities": [["奥克兰", "Auckland"], ["惠灵顿", "Wellington"], ["基督城", "Christchurch"], ["汉密尔顿", "Hamilton"], ["陶朗加", "Tauranga"], ["北帕默斯顿", "Palmerston North"], ["达尼丁", "Dunedin"], ["皇后镇", "Queenstown"]],
+        "isps": [["Spark", "Spark"], ["Vodafone NZ", "Vodafone NZ"], ["2degrees", "2degrees"], ["Chorus", "Chorus"]]
+    },
+    {
+        "code": "PG",
+        "cn": "巴布亚新几内亚",
+        "en": "Papua New Guinea",
+        "region": "大洋洲",
+        "cities": [["莫尔兹比港", "Port Moresby"], ["莱城", "Lae"], ["芒特哈根", "Mount Hagen"]],
+        "isps": [["Telikom PNG", "Telikom PNG"], ["Digicel", "Digicel"], ["Bmobile", "Bmobile"]]
+    },
+    {
+        "code": "PW",
+        "cn": "帕劳",
+        "en": "Palau",
+        "region": "大洋洲",
+        "cities": [["科罗尔", "Koror"], ["梅莱凯奥克", "Melekeok"]],
+        "isps": [["Palau National Communications", "Palau National Communications"]]
+    },
+    {
+        "code": "SB",
+        "cn": "所罗门群岛",
+        "en": "Solomon Islands",
+        "region": "大洋洲",
+        "cities": [["霍尼亚拉", "Honiara"], ["基佐", "Gizo"]],
+        "isps": [["Solomon Telekom", "Solomon Telekom"], ["Bmobile", "Bmobile"], ["Digicel", "Digicel"]]
+    },
+    {
+        "code": "TO",
+        "cn": "汤加",
+        "en": "Tonga",
+        "region": "大洋洲",
+        "cities": [["努库阿洛法", "Nuku'alofa"], ["内亚富", "Neiafu"]],
+        "isps": [["Tonga Communications", "Tonga Communications"], ["Digicel", "Digicel"]]
+    },
+    {
+        "code": "TV",
+        "cn": "图瓦卢",
+        "en": "Tuvalu",
+        "region": "大洋洲",
+        "cities": [["富纳富提", "Funafuti"]],
+        "isps": [["Tuvalu Telecommunications", "Tuvalu Telecommunications"]]
+    },
+    {
+        "code": "VU",
+        "cn": "瓦努阿图",
+        "en": "Vanuatu",
+        "region": "大洋洲",
+        "cities": [["维拉港", "Port Vila"], ["卢甘维尔", "Luganville"]],
+        "isps": [["Telecom Vanuatu", "Telecom Vanuatu"], ["Digicel", "Digicel"]]
+    },
+    {
+        "code": "WS",
+        "cn": "萨摩亚",
+        "en": "Samoa",
+        "region": "大洋洲",
+        "cities": [["阿皮亚", "Apia"], ["帕果帕果", "Pago Pago"]],
+        "isps": [["Samoa Telecommunications", "Samoa Telecommunications"], ["Digicel", "Digicel"]]
+    }]
+}
