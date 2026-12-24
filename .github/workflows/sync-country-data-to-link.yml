@@ -1,0 +1,120 @@
+# ============================================================================
+# 版本：Y26.V01.r1
+# 功能：每月将私库 VPSscript/Database/country_data.json 同步到公库 link/Database/country_data.json
+# 存放位置：公库 leonhsuxu/link/.github/workflows/sync-country-data-to-link.yml
+#
+# 架构（与 link2vps.yml 一致）：
+#   - 工作流唯一存放于公库 leonhsuxu/link → Actions 分钟按公库计 = 无限免费
+#   - 读取私库复用公库已有 secret PRIV_PAT（Fine-grained PAT，仅授权
+#     leonhsuxu/VPSscript，权限 Contents: Read and write），无需新建任何凭据
+#   - 写入公库使用本工作流 GITHUB_TOKEN（contents: write）
+#   - ⚠️ 凭据 PRIV_PAT 属隐私，必须放公库 → Settings → Secrets and variables
+#     → Actions → Secrets（加密）；Variables 为明文公开，切勿存放 PAT。
+#     非敏感参数（私库分支 PRIV_BRANCH）可在 Variables 中配置，未设时默认 master
+#   - 公库 link 下若尚无 Database/ 目录或 country_data.json，首次自动创建并提交
+#
+# 触发：每月 1 日北京时间 10:17（cron UTC 02:17），另支持手动触发
+# ============================================================================
+
+name: 🔄 每月同步 country_data.json 到 link
+
+on:
+  schedule:
+    - cron: '17 2 1 * *'   # 北京时间每月 1 日 10:17（避开整点高峰）
+  workflow_dispatch:       # 手动触发（部署后建议先手动跑一次验证）
+
+concurrency:
+  group: sync-country-data-to-link
+  cancel-in-progress: false
+
+permissions:
+  contents: write   # GITHUB_TOKEN 向本公库提交目标文件
+
+env:
+  PRIV_REPO: 'leonhsuxu/VPSscript'
+  PRIV_BRANCH: ${{ vars.PRIV_BRANCH || 'master' }}   # 非敏感参数放 Variables，默认 master
+  SRC_FILE: 'Database/country_data.json'
+  DST_FILE: 'Database/country_data.json'
+
+jobs:
+  sync:
+    name: 同步 country_data.json 到公库 link
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # ---------- 1) 检出公库 link（目标库，自带 GITHUB_TOKEN 推送凭据） ----------
+      - name: 检出公库 link
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      # ---------- 2) 克隆私库 VPSscript（复用公库已有 PRIV_PAT） ----------
+      - name: 克隆私库 VPSscript
+        env:
+          PRIV_PAT: ${{ secrets.PRIV_PAT }}
+        run: |
+          if [ -z "$PRIV_PAT" ]; then
+            echo "❌ 缺少 secrets.PRIV_PAT"
+            echo "   请在公库 link → Settings → Secrets and variables → Actions → Secrets 配置 PRIV_PAT"
+            echo "   (Fine-grained PAT，仅授权 leonhsuxu/VPSscript，Contents: Read and write)"
+            exit 1
+          fi
+          echo "::add-mask::$PRIV_PAT"
+          git clone --depth 1 --branch "${PRIV_BRANCH}" \
+            "https://x-access-token:${PRIV_PAT}@github.com/${PRIV_REPO}.git" _priv
+          echo "✅ 私库已克隆：${PRIV_REPO}@${PRIV_BRANCH}"
+
+      # ---------- 3) 校验源文件 ----------
+      - name: 校验源文件存在且为合法 JSON
+        run: |
+          if [ ! -f "_priv/${SRC_FILE}" ]; then
+            echo "❌ 私库源文件不存在：${PRIV_REPO}/${SRC_FILE}"
+            exit 1
+          fi
+          python3 -m json.tool "_priv/${SRC_FILE}" > /dev/null
+          echo "✅ 源文件校验通过：$(wc -c < "_priv/${SRC_FILE}") bytes"
+
+      # ---------- 4) 首次自建目录与文件，或覆盖更新 ----------
+      - name: 复制文件（目标目录/文件不存在时自动创建）
+        run: |
+          mkdir -p "$(dirname "${DST_FILE}")"
+          cp -f "_priv/${SRC_FILE}" "${DST_FILE}"
+          rm -rf _priv
+          echo "📄 目标文件已就绪：${DST_FILE}"
+
+      # ---------- 5) 提交并推送到公库 link（含并发重试，避免覆盖他人提交） ----------
+      - name: 提交并推送到公库 link
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "${DST_FILE}"
+          if git diff --cached --quiet; then
+            echo "ℹ️ 内容无变化，跳过提交与推送"
+            exit 0
+          fi
+          git commit -m "🔄 (Auto-Update) 每月同步 country_data.json $(date -u +%FT%TZ)"
+          PUSH_OK=0
+          for i in 1 2 3 4 5; do
+            git fetch origin "${GITHUB_REF_NAME}"
+            BEHIND=$(git rev-list --count "HEAD..origin/${GITHUB_REF_NAME}" 2>/dev/null || echo 0)
+            if [ "${BEHIND:-0}" -gt 0 ]; then
+              echo "ℹ️ 远端领先 ${BEHIND} 个提交，rebase 后再推"
+              git pull --rebase --autostash origin "${GITHUB_REF_NAME}" || {
+                git rebase --abort 2>/dev/null || true
+                echo "⚠️ rebase 冲突（远端可能修改了同一文件），改用 no-rebase 合并"
+                git pull --no-rebase --autostash origin "${GITHUB_REF_NAME}" || true
+              }
+            fi
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              PUSH_OK=1
+              echo "✅ 已同步到 ${GITHUB_REPOSITORY}/${DST_FILE}"
+              break
+            fi
+            echo "⚠️ push 失败，重试 $i/5..."
+            sleep 15
+          done
+          if [ "$PUSH_OK" -ne 1 ]; then
+            echo "❌ 推送失败（5 次重试均未成功）"
+            exit 1
+          fi
+          echo "📌 最新提交：$(git log --oneline -1)"
