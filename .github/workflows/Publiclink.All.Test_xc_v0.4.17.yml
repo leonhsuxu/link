@@ -100,6 +100,15 @@ on:
         required: false
         default: '10'
         type: string
+      enable_bandwidth_filter:
+        description: '主订阅带宽筛选（default 沿用环境配置，10MB / 20MB 始终按档筛选）'
+        required: false
+        default: 'default'
+        type: choice
+        options:
+          - 'default'
+          - 'true'
+          - 'false'
 
 # ==================== 并发控制（关键：保护 Telegram session）====================
 concurrency:
@@ -113,16 +122,18 @@ env:
   PRIV_REPO: "leonhsuxu/VPSscript"       # 私库（代码+数据+凭据+产物）
   PRIV_BRANCH: "master"                  # 私库默认分支（若为 main 请改这里）
   GIST_USER: "leonhsuxu"                 # Gist 账号（定时运行时 github.actor 不可靠，故写死）
-  MIHOMO_VERSION: v1.19.36           # Mihomo (Clash Meta) 版本
+  MIHOMO_VERSION: v1.19.21           # Mihomo (Clash Meta) 版本
   SPEEDTEST_VERSION: v0.4.17          # XC Speedtest 版本
   WGCF_VERSION: v2.3.0              # WGCF (Cloudflare Warp) 版本
-  CLASH_SPEEDTEST_VERSION: v1.9.0    # Clash-speedtest 核心版本
+  CLASH_SPEEDTEST_VERSION: v1.8.6    # Clash-speedtest 核心版本
   # ==================== 网络控制配置 默认网络配置====================
   WARP_FOR_SCRAPING: "false"
   WARP_FOR_PARSING: "true"
   WARP_FOR_TCP: "true"
   WARP_FOR_SPEEDTEST: "true"
   WARP_FOR_FINAL: "false"
+  WARP_CONFIG: ${{ inputs.warp_config || 'default' }}
+  REQUIRE_SCRAPE_STATE: 'true'
   # ==================== 测速策略配置 ====================
   DETAILED_SPEEDTEST_MODE: "tcp_xc"       # 定时运行的默认模式
   # ==================== 带宽筛选配置 ====================
@@ -222,13 +233,14 @@ jobs:
 
       - name: 缓存 wgcf 工具
         id: cache-wgcf
+        if: ${{ !inputs.force_download }}
         uses: actions/cache@v6
         with:
           path: wgcf
           key: wgcf-linux-amd64-${{ env.WGCF_VERSION }}
           restore-keys: wgcf-linux-amd64-${{ env.WGCF_VERSION }}
       - name: 下载 wgcf 工具
-        if: steps.cache-wgcf.outputs.cache-hit != 'true' || inputs.force_download == 'true'
+        if: steps.cache-wgcf.outputs.cache-hit != 'true' || inputs.force_download
         run: |
           WGCF_FULL_VERSION="${{ env.WGCF_VERSION }}"
           WGCF_FILENAME_VERSION="${WGCF_FULL_VERSION#v}"
@@ -252,11 +264,19 @@ jobs:
           DOWNLOAD_TIMEOUT: "90"
           WARP_FOR_SCRAPING: ${{ env.WARP_FOR_SCRAPING }}
           WARP_FOR_PARSING: ${{ env.WARP_FOR_PARSING }}
+          ENABLE_BANDWIDTH_FILTER: ${{ (inputs.enable_bandwidth_filter == 'true' || inputs.enable_bandwidth_filter == 'false') && inputs.enable_bandwidth_filter || env.ENABLE_BANDWIDTH_FILTER }}
           DETAILED_SPEEDTEST_MODE: ${{ inputs.speedtest_mode || env.DETAILED_SPEEDTEST_MODE }}
         run: |
-          echo "=== 阶段[scraping]：抓取全部频道并导出节点 JSON ==="
+          if [ "$WARP_CONFIG" = test_mode ]; then
+            echo "=== 阶段[scraping]：抓取前 3 个频道并导出节点 JSON ==="
+          else
+            echo "=== 阶段[scraping]：抓取全部频道并导出节点 JSON ==="
+          fi
           # —— 凭据来自私库 .secrets.env（secrets 不能跨仓库引用），并手动打码 ——
+          selected_network="$WARP_CONFIG"
+          selected_filter="$ENABLE_BANDWIDTH_FILTER"
           set -a; . TelegramNode/.secrets.env; set +a
+          export WARP_CONFIG="$selected_network" ENABLE_BANDWIDTH_FILTER="$selected_filter" REQUIRE_SCRAPE_STATE=true
           if [ -n "$TELEGRAM_STRING_SESSION" ]; then echo "::add-mask::$TELEGRAM_STRING_SESSION"; fi
           if [ -n "$TELEGRAM_API_HASH" ]; then echo "::add-mask::$TELEGRAM_API_HASH"; fi
           if [ -n "$TELEGRAM_API_ID" ]; then echo "::add-mask::$TELEGRAM_API_ID"; fi
@@ -278,6 +298,7 @@ jobs:
             exit 1
           fi
           # SCRAPE_ONLY=true：抓取+解析+清洗+全局命名后仅导出 nodes_cache/all_nodes.json 即返回
+          ln -sf "$GITHUB_WORKSPACE/wgcf" ./wgcf
           SCRAPE_ONLY=true python TelegramNode/TG-Link.All.Test.py
           EXIT_CODE=$?
           if [ $EXIT_CODE -ne 0 ]; then
@@ -308,7 +329,7 @@ jobs:
         run: |
           set -a; . _priv/TelegramNode/.secrets.env; set +a
           if [ -n "$ART_PASS" ]; then echo "::add-mask::$ART_PASS"; fi
-          tar czf nodes_cache.tgz -C _priv nodes_cache
+          tar czf nodes_cache.tgz -C _priv nodes_cache/all_nodes.json nodes_cache/last_message_ids.json nodes_cache/r05_scrape_state.json
           if [ -n "$ART_PASS" ]; then
             openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:ART_PASS -in nodes_cache.tgz -out nodes_cache.tgz.enc
             rm -f nodes_cache.tgz
@@ -362,6 +383,7 @@ jobs:
           sudo cp -f /var/cache/apt/archives/*.deb "$RUNNER_TEMP/apt-archives/" 2>/dev/null || true
       - name: 缓存 Python 依赖（pylibs）
         id: cache-pylibs
+        if: ${{ !inputs.force_download }}
         uses: actions/cache@v6
         with:
           path: pylibs
@@ -370,23 +392,24 @@ jobs:
           restore-keys: |
             pylibs-${{ runner.os }}-
       - name: 安装 Python 依赖到 pylibs（--target，便于跨 runner 移植）
-        if: steps.cache-pylibs.outputs.cache-hit != 'true' || inputs.force_download == 'true'
+        if: steps.cache-pylibs.outputs.cache-hit != 'true' || inputs.force_download
         run: |
           python3 -m pip --version || sudo apt-get install -y python3-pip
           python3 -m pip install --upgrade pip
           # 自包含安装依赖到 pylibs（--target，便于跨 runner 移植；不再依赖缺失的 requirements.txt）
-          python3 -m pip install --target=pylibs telethon PyYAML requests urllib3 geoip2
+          python3 -m pip install --upgrade --no-cache-dir --target=pylibs telethon PyYAML requests urllib3 geoip2
           # 写版本指纹，便于将来升级依赖时识别缓存是否过期
           pip freeze --path pylibs 2>/dev/null | sort > pylibs/VERSIONS.txt || true
       - name: 缓存 Mihomo 二进制
         id: cache-mihomo
+        if: ${{ !inputs.force_download }}
         uses: actions/cache@v6
         with:
           path: mihomo
           key: mihomo-linux-amd64-${{ env.MIHOMO_VERSION }}
           restore-keys: mihomo-linux-amd64-${{ env.MIHOMO_VERSION }}
       - name: 下载 Mihomo
-        if: steps.cache-mihomo.outputs.cache-hit != 'true' || inputs.force_download == 'true'
+        if: steps.cache-mihomo.outputs.cache-hit != 'true' || inputs.force_download
         run: |
           set -e
           TAG=${{ env.MIHOMO_VERSION }}
@@ -396,13 +419,14 @@ jobs:
           gunzip -f mihomo.gz && chmod +x mihomo && ./mihomo -v
       - name: 缓存 wgcf 二进制（与 scrape 任务共享同一缓存键）
         id: cache-wgcf-setup
+        if: ${{ !inputs.force_download }}
         uses: actions/cache@v6
         with:
           path: wgcf
           key: wgcf-linux-amd64-${{ env.WGCF_VERSION }}
           restore-keys: wgcf-linux-amd64-${{ env.WGCF_VERSION }}
       - name: 下载 wgcf
-        if: steps.cache-wgcf-setup.outputs.cache-hit != 'true' || inputs.force_download == 'true'
+        if: steps.cache-wgcf-setup.outputs.cache-hit != 'true' || inputs.force_download
         run: |
           WGCF_FULL_VERSION="${{ env.WGCF_VERSION }}"
           WGCF_FILENAME_VERSION="${WGCF_FULL_VERSION#v}"
@@ -410,13 +434,14 @@ jobs:
           chmod +x wgcf
       - name: 缓存 xcspeedtest 二进制
         id: cache-xcspeedtest
+        if: ${{ !inputs.force_download }}
         uses: actions/cache@v6
         with:
           path: xcspeedtest
           key: xcspeedtest-linux-amd64-${{ env.SPEEDTEST_VERSION }}
           restore-keys: xcspeedtest-linux-amd64-${{ env.SPEEDTEST_VERSION }}
       - name: 下载 xcspeedtest (speedtest-clash)
-        if: steps.cache-xcspeedtest.outputs.cache-hit != 'true' || inputs.force_download == 'true'
+        if: steps.cache-xcspeedtest.outputs.cache-hit != 'true' || inputs.force_download
         run: |
           set -e
           RELEASE_TAG=${{ env.SPEEDTEST_VERSION }}
@@ -437,13 +462,14 @@ jobs:
           chmod +x xcspeedtest && ./xcspeedtest --help
       - name: 缓存 clash-speedtest 核心
         id: cache-clash
+        if: ${{ !inputs.force_download }}
         uses: actions/cache@v6
         with:
           path: clash_core
           key: clash-speedtest-linux-amd64-${{ env.CLASH_SPEEDTEST_VERSION }}
           restore-keys: clash-speedtest-linux-amd64-${{ env.CLASH_SPEEDTEST_VERSION }}
       - name: 下载 clash-speedtest 核心
-        if: steps.cache-clash.outputs.cache-hit != 'true' || inputs.force_download == 'true'
+        if: steps.cache-clash.outputs.cache-hit != 'true' || inputs.force_download
         run: |
           set -e
           mkdir -p clash_core
@@ -610,7 +636,7 @@ jobs:
           WARP_FOR_SPEEDTEST: ${{ env.WARP_FOR_SPEEDTEST }}
           WARP_FOR_FINAL: ${{ env.WARP_FOR_FINAL }}
           DETAILED_SPEEDTEST_MODE: ${{ inputs.speedtest_mode || env.DETAILED_SPEEDTEST_MODE }}
-          ENABLE_BANDWIDTH_FILTER: ${{ env.ENABLE_BANDWIDTH_FILTER }}
+          ENABLE_BANDWIDTH_FILTER: ${{ (inputs.enable_bandwidth_filter == 'true' || inputs.enable_bandwidth_filter == 'false') && inputs.enable_bandwidth_filter || env.ENABLE_BANDWIDTH_FILTER }}
           ENABLE_TCP_LOG: ${{ github.event_name == 'workflow_dispatch' && inputs.enable_tcp_log || env.ENABLE_TCP_LOG }}
           ENABLE_SPEEDTEST_LOG: ${{ github.event_name == 'workflow_dispatch' && inputs.enable_speedtest_log || env.ENABLE_SPEEDTEST_LOG }}
           ENABLE_SPEEDTEST_TABLES: ${{ github.event_name == 'workflow_dispatch' && inputs.enable_speedtest_tables || env.ENABLE_SPEEDTEST_TABLES }}
@@ -628,7 +654,10 @@ jobs:
         run: |
           echo "=== 开始执行测速脚本（分片 ${{ matrix.shard }}/${SHARD_TOTAL}，FROM_JSON 载入节点）==="
           echo "ℹ️ MAX_LOG_NUMBER=$MAX_LOG_NUMBER  FORCE_RETEST=$FORCE_RETEST  TABLE_MAX_ROWS=$TABLE_MAX_ROWS"
+          selected_network="$WARP_CONFIG"
+          selected_filter="$ENABLE_BANDWIDTH_FILTER"
           set -a; . TelegramNode/.secrets.env; set +a
+          export WARP_CONFIG="$selected_network" ENABLE_BANDWIDTH_FILTER="$selected_filter" REQUIRE_SCRAPE_STATE=true
           if [ -n "$TELEGRAM_STRING_SESSION" ]; then echo "::add-mask::$TELEGRAM_STRING_SESSION"; fi
           if [ -n "$ART_PASS" ]; then echo "::add-mask::$ART_PASS"; fi
           mkdir -p flclashyaml nodes_cache
@@ -646,7 +675,7 @@ jobs:
             echo "✅ 节点测速完成（分片 ${{ matrix.shard }}）"
             FOUND=0
             for f in flclashyaml/TelePuliclink-Check.yaml flclashyaml/TelePuliclink-Node.yaml flclashyaml/TelePuliclink-20MB.yaml flclashyaml/TelePuliclink-10MB.yaml; do
-              if [ -f "$f" ]; then
+              if [ -f "$f" ] && python3 -c 'import json,sys; sys.exit(sys.argv[1] not in json.load(open("flclashyaml/r05_shard.json"))["files"])' "${f##*/}"; then
                 FILE_SIZE=$(stat -c%s "$f" 2>/dev/null || stat -f%z "$f" 2>/dev/null || echo "unknown")
                 echo "📁 配置文件生成成功: $f (${FILE_SIZE} bytes)"
                 FOUND=1
@@ -691,8 +720,22 @@ jobs:
         if: always()
         run: |
           mkdir -p payload/flclashyaml
-          if [ -d _priv/flclashyaml ]; then
-            cp -r _priv/flclashyaml/. payload/flclashyaml/ 2>/dev/null || true
+          if [ -f _priv/flclashyaml/r05_shard.json ]; then
+            python3 - <<'PY'
+          import json, shutil
+          from pathlib import Path
+          src = Path('_priv/flclashyaml')
+          dst = Path('payload/flclashyaml')
+          record = json.loads((src / 'r05_shard.json').read_text(encoding='utf8'))
+          for name in record['files']:
+              if Path(name).name != name or not name.endswith('.yaml'):
+                  raise ValueError('分片文件名无效')
+              shutil.copyfile(src / name, dst / name)
+          PY
+            cp _priv/flclashyaml/speedtest_url_stats.json _priv/flclashyaml/r05_shard.json payload/flclashyaml/
+            if [ "${{ matrix.shard }}" = '0' ]; then
+              cp _priv/flclashyaml/r05_scrape_state.json payload/flclashyaml/
+            fi
           fi
           # 把本片产生的 ip_cache.json 原样打包（无论它在私库的哪一级目录）
           IC=$(find _priv -name ip_cache.json -not -path '*/.git/*' -not -path './payload/*' | head -n1)
@@ -794,6 +837,7 @@ jobs:
           GITHUB_ACTIONS: "true"
           PYTHONUNBUFFERED: "1"
           WARP_FOR_FINAL: ${{ env.WARP_FOR_FINAL }}
+          ENABLE_BANDWIDTH_FILTER: ${{ (inputs.enable_bandwidth_filter == 'true' || inputs.enable_bandwidth_filter == 'false') && inputs.enable_bandwidth_filter || env.ENABLE_BANDWIDTH_FILTER }}
         run: |
           echo "📥 已下载分片目录："
           ls -d shard-* 2>/dev/null || echo "（无分片产物）"
@@ -805,6 +849,7 @@ jobs:
 
       # === 步骤7：回推全部产物到私库（含与其它运行的推送竞态处理） ===
       - name: 回推产物到私库 VPSscript
+        if: inputs.warp_config != 'test_mode'
         working-directory: ${{ github.workspace }}/_priv
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -846,6 +891,7 @@ jobs:
 
       # === 步骤8：同步 flclashyaml 目录下指定的 YAML 文件到 Gist（订阅地址不变） ===
       - name: 同步文件夹下指定 YAML 文件到 Gist
+        if: inputs.warp_config != 'test_mode'
         env:
           VAR_GIST_ID: ${{ vars.GIST_ID }}   # 兜底：也可在公库 Variables 里配 GIST_ID
         run: |
