@@ -113,10 +113,10 @@ env:
   PRIV_REPO: "leonhsuxu/VPSscript"       # 私库（代码+数据+凭据+产物）
   PRIV_BRANCH: "master"                  # 私库默认分支（若为 main 请改这里）
   GIST_USER: "leonhsuxu"                 # Gist 账号（定时运行时 github.actor 不可靠，故写死）
-  MIHOMO_VERSION: v1.19.21           # Mihomo (Clash Meta) 版本
+  MIHOMO_VERSION: v1.19.36           # Mihomo (Clash Meta) 版本
   SPEEDTEST_VERSION: v0.4.17          # XC Speedtest 版本
   WGCF_VERSION: v2.3.0              # WGCF (Cloudflare Warp) 版本
-  CLASH_SPEEDTEST_VERSION: v1.8.6    # Clash-speedtest 核心版本
+  CLASH_SPEEDTEST_VERSION: v1.9.0    # Clash-speedtest 核心版本
   # ==================== 网络控制配置 默认网络配置====================
   WARP_FOR_SCRAPING: "false"
   WARP_FOR_PARSING: "true"
